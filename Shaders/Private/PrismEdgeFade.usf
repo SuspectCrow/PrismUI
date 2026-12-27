@@ -1,0 +1,37 @@
+// Puts what was behind a strip of the UI back over it, less and less from its outer edge to its inner one.
+// See PrismEdgeFade.h.
+
+#include "/Engine/Public/Platform.ush"
+
+float4x4 Projection;
+// The strip's corners in the window's pixels: the outer edge's ends, then the inner edge's.
+float4 OuterEdge;
+float4 InnerEdge;
+float Strength;
+
+Texture2D BehindTexture;
+Texture2D CurrentTexture;
+// Where the copies' first texels are in the target.
+int2 BehindOrigin;
+int2 CurrentOrigin;
+int2 BehindSize;
+
+void MainVS(uint VertexId : SV_VertexID, out float OutPosition : TEXCOORD0, out float4 OutClip : SV_POSITION)
+{
+	const bool bInner = VertexId >= 2;
+	const float4 Edge = bInner ? InnerEdge : OuterEdge;
+	const float2 Corner = (VertexId & 1) ? Edge.zw : Edge.xy;
+	OutPosition = bInner ? 1.0f : 0.0f;
+	OutClip = mul(float4(Corner, 0.0f, 1.0f), Projection);
+}
+
+void MainPS(float Position : TEXCOORD0, float4 SvPosition : SV_POSITION, out float4 OutColor : SV_Target0)
+{
+	const int2 Pixel = int2(SvPosition.xy);
+	const float4 Current = CurrentTexture.Load(int3(Pixel - CurrentOrigin, 0));
+	const int2 BehindPixel = Pixel - BehindOrigin;
+	const bool bKept = all(BehindPixel >= 0) && all(BehindPixel < BehindSize);
+	const float Hidden = bKept ? saturate(1.0f - Position) * Strength : 0.0f;
+	// All four channels: a Retainer Box and HDR draw the UI into a target of its own, whose alpha counts.
+	OutColor = lerp(Current, BehindTexture.Load(int3(BehindPixel, 0)), Hidden);
+}

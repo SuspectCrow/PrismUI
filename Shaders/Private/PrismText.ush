@@ -1,0 +1,149 @@
+// Prism UI text materials, for the Custom nodes of /PrismUI/Materials/M_PrismTextGradient, M_PrismTextImage,
+// M_PrismTextShadow, M_PrismTextInnerShadow and M_PrismTextGradientRamp.
+//
+// A text material is drawn on each letter. Slate gives it texture coordinate 0, which goes 0..1 along a line by
+// letter order (U: every letter gets the same share, wide or narrow) and from the top to the bottom of the line (V),
+// and starts again on every line. Slate multiplies the result by the text's colour and cuts it to the letters, so on
+// a white text these colours show as they are.
+
+#pragma once
+
+float3 PrismTextLinearToSrgb(float3 Linear)
+{
+	const float3 Low = Linear * 12.92;
+	const float3 High = 1.055 * pow(max(Linear, 0.0), 1.0 / 2.4) - 0.055;
+	return lerp(High, Low, step(Linear, 0.0031308));
+}
+
+float3 PrismTextSrgbToLinear(float3 Srgb)
+{
+	const float3 Low = Srgb / 12.92;
+	const float3 High = pow(max((Srgb + 0.055) / 1.055, 0.0), 2.4);
+	return lerp(High, Low, step(Srgb, 0.04045));
+}
+
+// Where UV falls on a linear gradient at Angle degrees (0 up, 90 right, 180 down, as in CSS): 0 at one corner of the
+// 0..1 square, 1 at the opposite one.
+float PrismTextGradientPosition(float2 UV, float Angle)
+{
+	const float Radians = Angle * (3.14159265359 / 180.0);
+	const float2 Direction = float2(sin(Radians), -cos(Radians));
+	const float Length = max(abs(Direction.x) + abs(Direction.y), 1e-4);
+	return saturate(dot(UV - 0.5, Direction) / Length + 0.5);
+}
+
+// A gradient of 2 to 4 stops whose positions are in order. With BlendSrgb the colours mix in sRGB, as Figma and CSS
+// mix them; without it they mix in linear light.
+float4 PrismTextGradient(float2 UV, float Angle, float Stops, float4 Color1, float Position1, float4 Color2,
+	float Position2, float4 Color3, float Position3, float4 Color4, float Position4, float BlendSrgb)
+{
+	const float T = PrismTextGradientPosition(UV, Angle);
+	const int Count = clamp(int(round(Stops)), 2, 4);
+	float4 Colors[4] = { Color1, Color2, Color3, Color4 };
+	const float Positions[4] = { Position1, Position2, Position3, Position4 };
+	const bool bSrgb = BlendSrgb > 0.5;
+	[unroll] for (int Index = 0; Index < 4; ++Index)
+	{
+		if (bSrgb)
+		{
+			Colors[Index].rgb = PrismTextLinearToSrgb(saturate(Colors[Index].rgb));
+		}
+	}
+
+	// Each segment that starts before T overwrites the one before it, so the last of them is the one T is in.
+	float4 Result = Colors[0];
+	[unroll] for (int Stop = 1; Stop < 4; ++Stop)
+	{
+		if (Stop < Count && T > Positions[Stop - 1])
+		{
+			const float Span = max(Positions[Stop] - Positions[Stop - 1], 1e-5);
+			Result = lerp(Colors[Stop - 1], Colors[Stop], saturate((T - Positions[Stop - 1]) / Span));
+		}
+	}
+	if (bSrgb)
+	{
+		Result.rgb = PrismTextSrgbToLinear(Result.rgb);
+	}
+	return Result;
+}
+
+// The image's coordinates. Stretch (Mode 0): one image over every line. Tile (Mode 1): the image repeats every
+// TileSize pixels of the screen, so it stays where it is when the text moves. Mode numbers match EPrismTextImageMode.
+float2 PrismTextImageUV(float2 TextUV, float2 PixelPosition, float Mode, float TileWidth, float TileHeight)
+{
+	if (Mode < 0.5)
+	{
+		return TextUV;
+	}
+	return PixelPosition / max(float2(TileWidth, TileHeight), 1.0);
+}
+
+// A text shadow's opacity from its mask (the letters, grown and blurred): the mask itself, or with Invert its inverse,
+// the outside of the letters that an inner shadow is made of.
+float PrismTextShadowOpacity(float Mask, float Invert)
+{
+	return Invert > 0.5 ? 1.0 - Mask : Mask;
+}
+
+// Where a screen pixel falls in the texture of a text's inner shadows. Prism Text gives the texture coordinate of pixel
+// 0,0 (Origin.xy) and the step per pixel right (PerPixel.xy) and down (PerPixel.zw): the widget's transform, its scale
+// and the texture's margin in one affine map, so a moved, scaled or turned text still finds its shadows.
+float2 PrismTextInnerShadowUV(float2 Pixel, float4 Origin, float4 PerPixel)
+{
+	return Origin.xy + Pixel.x * PerPixel.xy + Pixel.y * PerPixel.zw;
+}
+
+// The inner shadows' colour: the texture holds it premultiplied (shadows laid over each other), Slate wants it straight.
+// Visible is 0 until the texture holds the shadows, so the letters never show an empty or stale one.
+float4 PrismTextInnerShadowColor(float4 Premultiplied, float Visible)
+{
+	const float Alpha = saturate(Premultiplied.a);
+	const float3 Color = Premultiplied.rgb / max(Alpha, 1e-4);
+	return float4(Color, Visible > 0.5 ? Alpha : 0.0);
+}
+
+// Where a screen pixel falls in a Prism Text's box, in the box's local units: Prism Text gives the local position of
+// pixel 0,0 (Box.xy) and the local step per pixel right (PerPixel.xy) and down (PerPixel.zw), each time the text is
+// painted somewhere new. Slate itself tells a text material only where a letter is in its line.
+float2 PrismTextBoxPosition(float2 Pixel, float4 Box, float4 PerPixel)
+{
+	return Box.xy + Pixel.x * PerPixel.xy + Pixel.y * PerPixel.zw;
+}
+
+// A Prism gradient's position at a point of a box of Size, as FPrismPaint computes it for shapes. Type 0, linear: along
+// the CSS gradient line at Angle degrees (0 up, 90 right), 0 and 1 on the corners it leaves and reaches. 1, radial:
+// from Center to Radius, both shares of the box. 2, angular: clockwise around Center from Angle, 0 to 1 in a turn.
+float PrismGradientPosition(float2 Local, float2 Size, float Type, float Angle, float2 Center, float2 Radius)
+{
+	const float Pi = 3.14159265359;
+	if (Type < 0.5)
+	{
+		const float Radians = Angle * (Pi / 180.0);
+		const float2 Direction = float2(sin(Radians), -cos(Radians));
+		const float Length = abs(Size.x * Direction.x) + abs(Size.y * Direction.y);
+		return Length > 1e-4 ? dot(Local - 0.5 * Size, Direction) / Length + 0.5 : 0.0;
+	}
+	const float2 Delta = Local - Center * Size;
+	if (Type < 1.5)
+	{
+		return length(Delta / max(Radius * Size, 1e-4));
+	}
+	if (dot(Delta, Delta) < 1e-8)
+	{
+		return 0.0;
+	}
+	return frac(atan2(Delta.x, -Delta.y) / (2.0 * Pi) - Angle / 360.0);
+}
+
+// The ramp texture coordinate of a pixel, given where Slate draws it (its vertex position, the space the widget's geometry
+// is in; not SvPosition, which a Retainer Box shifts by its own position): where it is in the text's box, the gradient's position there, and
+// that position on the ramp's texel centres, so 0 and 1 are the end colours exactly. The ramp holds the stops' colours
+// (blended as the gradient says) in RampWidth texels.
+float2 PrismTextGradientRampUV(float2 Pixel, float4 Box, float4 PerPixel, float Type, float Angle, float2 Center, float2 Radius,
+	float RampWidth)
+{
+	const float2 Local = PrismTextBoxPosition(Pixel, Box, PerPixel);
+	const float T = saturate(PrismGradientPosition(Local, Box.zw, Type, Angle, Center, Radius));
+	const float Width = max(RampWidth, 2.0);
+	return float2((T * (Width - 1.0) + 0.5) / Width, 0.5);
+}

@@ -1,0 +1,280 @@
+// Prism UI noise, for the Custom node of /PrismUI/Materials/MF_PrismNoise (which M_PrismNoise uses).
+//
+// UV 0..1 is one tile, and every type and every octave repeats there: a texture baked from the material tiles without
+// a seam, and a live material in an Image fill with Image Fit Tile repeats once per Image Size. The type and colour
+// mode numbers must match EPrismNoiseType and EPrismNoiseColorMode (Source/PrismUI/Public/Rendering/PrismNoise.h).
+
+#pragma once
+
+static const float PrismNoiseTau = 6.28318530718;
+
+// lowbias32 by Chris Wellons (public domain, https://nullprogram.com/blog/2018/07/31/): a fast integer hash.
+uint PrismNoiseHash(uint X)
+{
+	X ^= X >> 16;
+	X *= 0x7feb352du;
+	X ^= X >> 15;
+	X *= 0x846ca68bu;
+	X ^= X >> 16;
+	return X;
+}
+
+uint PrismNoiseHashCell(int2 Cell, int Z, uint Seed)
+{
+	return PrismNoiseHash(PrismNoiseHash(PrismNoiseHash(Seed ^ asuint(Cell.x)) ^ asuint(Cell.y)) ^ asuint(Z));
+}
+
+// 0..1 from the top 24 bits of a hash.
+float PrismNoiseUnit(uint H)
+{
+	return float(H >> 8) * (1.0 / 16777216.0);
+}
+
+// The cell's place in the tile, so that cells one period apart share their random values.
+int2 PrismNoiseWrap(int2 Cell, int Period)
+{
+	return ((Cell % Period) + Period) % Period;
+}
+
+float PrismNoiseWhite(float2 UV, int Period, int Frame, uint Seed)
+{
+	const int2 Cell = PrismNoiseWrap(int2(floor(UV * Period)), Period);
+	return PrismNoiseUnit(PrismNoiseHashCell(Cell, Frame, Seed));
+}
+
+float PrismNoiseCatmullRom(float A, float B, float C, float D, float T)
+{
+	return B + 0.5 * T * (C - A + T * (2.0 * A - 5.0 * B + 4.0 * C - D + T * (3.0 * (B - C) + D - A)));
+}
+
+// Bicubic value noise in one Z slice: 4 x 4 lattice values through Catmull-Rom curves.
+float PrismNoiseValueSlice(int2 Base, float2 F, int Period, int Z, uint Seed)
+{
+	float Rows[4];
+	[unroll] for (int Y = 0; Y < 4; ++Y)
+	{
+		float Values[4];
+		[unroll] for (int X = 0; X < 4; ++X)
+		{
+			const int2 Cell = PrismNoiseWrap(Base + int2(X - 1, Y - 1), Period);
+			Values[X] = PrismNoiseUnit(PrismNoiseHashCell(Cell, Z, Seed));
+		}
+		Rows[Y] = PrismNoiseCatmullRom(Values[0], Values[1], Values[2], Values[3], F.x);
+	}
+	return PrismNoiseCatmullRom(Rows[0], Rows[1], Rows[2], Rows[3], F.y);
+}
+
+// Tricubic value noise: cubic across the tile, and a smooth blend between two slices when it moves (Z).
+float PrismNoiseValue(float2 UV, int Period, float Z, uint Seed)
+{
+	const float2 P = UV * Period;
+	const float2 PFloor = floor(P);
+	const int2 Base = int2(PFloor);
+	const float2 F = P - PFloor;
+	const float ZFloor = floor(Z);
+	const float ZT = Z - ZFloor;
+	float Result = PrismNoiseValueSlice(Base, F, Period, int(ZFloor), Seed);
+	if (ZT > 0.0)
+	{
+		const float S = ZT * ZT * ZT * (ZT * (ZT * 6.0 - 15.0) + 10.0);
+		Result = lerp(Result, PrismNoiseValueSlice(Base, F, Period, int(ZFloor) + 1, Seed), S);
+	}
+	return saturate(Result);
+}
+
+// Perlin gradient noise in 2D with a gradient of random direction at each grid point, all turned by Alpha as time
+// passes (flow noise). Random directions avoid the straight streaks of a slice through 3D Perlin noise. About -1..1.
+float PrismNoisePerlin(float2 UV, int Period, float Alpha, uint Seed)
+{
+	const float2 P = UV * Period;
+	const float2 PFloor = floor(P);
+	const int2 Base = int2(PFloor);
+	const float2 F = P - PFloor;
+	const float2 S = F * F * F * (F * (F * 6.0 - 15.0) + 10.0);
+	float Corners[4];
+	[unroll] for (int Index = 0; Index < 4; ++Index)
+	{
+		const int2 Offset = int2(Index & 1, Index >> 1);
+		const float Angle = PrismNoiseUnit(PrismNoiseHashCell(PrismNoiseWrap(Base + Offset, Period), 0, Seed)) * PrismNoiseTau + Alpha;
+		Corners[Index] = dot(float2(cos(Angle), sin(Angle)), F - float2(Offset));
+	}
+	// Unit gradients keep 2D Perlin noise within about +-0.7.
+	return 1.4142 * lerp(lerp(Corners[0], Corners[1], S.x), lerp(Corners[2], Corners[3], S.x), S.y);
+}
+
+// Tiling simplex noise with rotating gradients: psrdnoise (2D) by Stefan Gustavson and Ian McEwan, MIT licence,
+// https://github.com/stegu/psrdnoise. Changes: gradient angles come from PrismNoiseHashCell, so a seed works, and the
+// derivative is left out. Period must be even (the grid's rows are offset by half a cell). About -1..1.
+float PrismNoiseSimplex(float2 UV, int Period, float Alpha, uint Seed)
+{
+	const float2 X = UV * Period;
+	const float2 U = float2(X.x + X.y * 0.5, X.y);
+	const float2 I0 = floor(U);
+	const float2 F0 = U - I0;
+	const float Cmp = step(F0.y, F0.x);
+	const float2 O1 = float2(Cmp, 1.0 - Cmp);
+	const float2 V0 = float2(I0.x - I0.y * 0.5, I0.y);
+	const float2 V1 = float2(V0.x + O1.x - O1.y * 0.5, V0.y + O1.y);
+	const float2 V2 = float2(V0.x + 0.5, V0.y + 1.0);
+	const float2 X0 = X - V0;
+	const float2 X1 = X - V1;
+	const float2 X2 = X - V2;
+
+	float3 XW = float3(V0.x, V1.x, V2.x);
+	float3 YW = float3(V0.y, V1.y, V2.y);
+	XW -= Period * floor(XW / Period);
+	YW -= Period * floor(YW / Period);
+	const float3 IU = floor(XW + 0.5 * YW + 0.5);
+	const float3 IV = floor(YW + 0.5);
+
+	const float3 Psi = float3(
+		PrismNoiseUnit(PrismNoiseHashCell(int2(IU.x, IV.x), 0, Seed)),
+		PrismNoiseUnit(PrismNoiseHashCell(int2(IU.y, IV.y), 0, Seed)),
+		PrismNoiseUnit(PrismNoiseHashCell(int2(IU.z, IV.z), 0, Seed))) * PrismNoiseTau + Alpha;
+	const float3 GX = cos(Psi);
+	const float3 GY = sin(Psi);
+
+	float3 W = max(0.8 - float3(dot(X0, X0), dot(X1, X1), dot(X2, X2)), 0.0);
+	W *= W;
+	W *= W;
+	const float3 GDotX = GX * float3(X0.x, X1.x, X2.x) + GY * float3(X0.y, X1.y, X2.y);
+	return 10.9 * dot(W, GDotX);
+}
+
+// One random point per cell, moving in a small loop as Phase grows (Inigo Quilez's animated Voronoi).
+float2 PrismNoiseCellPoint(uint H, float Jitter, float Phase)
+{
+	const float2 R = float2(PrismNoiseUnit(H), PrismNoiseUnit(PrismNoiseHash(H)));
+	return 0.5 + 0.5 * Jitter * sin(Phase + PrismNoiseTau * R);
+}
+
+// Worley noise: the distance to the nearest point (x) and to the second nearest (y), in cells.
+float2 PrismNoiseWorley(float2 UV, int Period, float Jitter, float Phase, uint Seed)
+{
+	const float2 P = UV * Period;
+	const float2 PFloor = floor(P);
+	const int2 Base = int2(PFloor);
+	const float2 F = P - PFloor;
+	float F1 = 8.0;
+	float F2 = 8.0;
+	[unroll] for (int Y = -1; Y <= 1; ++Y)
+	{
+		[unroll] for (int X = -1; X <= 1; ++X)
+		{
+			const int2 Offset = int2(X, Y);
+			const uint H = PrismNoiseHashCell(PrismNoiseWrap(Base + Offset, Period), 0, Seed);
+			const float D = length(float2(Offset) + PrismNoiseCellPoint(H, Jitter, Phase) - F);
+			if (D < F1)
+			{
+				F2 = F1;
+				F1 = D;
+			}
+			else if (D < F2)
+			{
+				F2 = D;
+			}
+		}
+	}
+	return float2(F1, F2);
+}
+
+// A round spot on each cell's point. Size is the largest diameter in cells, Variation shrinks some spots, Softness
+// is the share of the radius that fades out.
+float PrismNoiseSpots(float2 UV, int Period, float Jitter, float Phase, float Size, float Variation, float Softness, uint Seed)
+{
+	const float2 P = UV * Period;
+	const float2 PFloor = floor(P);
+	const int2 Base = int2(PFloor);
+	const float2 F = P - PFloor;
+	float Result = 0.0;
+	[unroll] for (int Y = -1; Y <= 1; ++Y)
+	{
+		[unroll] for (int X = -1; X <= 1; ++X)
+		{
+			const int2 Offset = int2(X, Y);
+			const uint H = PrismNoiseHashCell(PrismNoiseWrap(Base + Offset, Period), 0, Seed);
+			const float Radius = 0.5 * saturate(Size) * (1.0 - saturate(Variation) * PrismNoiseUnit(PrismNoiseHash(H ^ 0x5bd1e995u)));
+			const float D = length(float2(Offset) + PrismNoiseCellPoint(H, Jitter, Phase) - F);
+			const float T = saturate((Radius - D) / max(Radius * saturate(Softness), 1e-4));
+			Result = max(Result, Radius > 0.0 ? T * T * (3.0 - 2.0 * T) : 0.0);
+		}
+	}
+	return Result;
+}
+
+// One octave, 0..1.
+float PrismNoiseLayer(int Type, float2 UV, int Period, float Z, uint Seed, float Jitter, float SpotSize,
+	float SpotVariation, float Softness, float WorleyOutput)
+{
+	switch (Type)
+	{
+	case 0:
+		return PrismNoiseWhite(UV, Period, int(floor(Z)), Seed);
+	case 1:
+		return PrismNoiseValue(UV, Period, Z, Seed);
+	case 2:
+		return saturate(0.5 + 0.5 * PrismNoisePerlin(UV, Period, Z, Seed));
+	case 3:
+		return saturate(0.5 + 0.5 * PrismNoiseSimplex(UV, Period, Z, Seed));
+	case 4:
+	{
+		const float2 Distances = PrismNoiseWorley(UV, Period, Jitter, Z, Seed);
+		return saturate(WorleyOutput > 0.5 ? Distances.y - Distances.x : Distances.x);
+	}
+	default:
+		return PrismNoiseSpots(UV, Period, Jitter, Z, SpotSize, SpotVariation, Softness, Seed);
+	}
+}
+
+// The noise value at UV, 0..1: octaves summed (each Lacunarity times finer and Gain times weaker), then Contrast and
+// Invert. This is MF_PrismNoise's Value output.
+float PrismNoiseValue01(float2 UV, float Time, float Type, float Scale, float Octaves, float Lacunarity, float Gain,
+	float Seed, float Jitter, float SpotSize, float SpotVariation, float Softness, float WorleyOutput, float Contrast,
+	float Invert, float Speed)
+{
+	const int NoiseType = clamp(int(round(Type)), 0, 5);
+	const int OctaveCount = clamp(int(round(Octaves)), 1, 8);
+	// Perlin, Simplex, Worley and Spots use time as an angle, which repeats every turn: kept within one turn it stays
+	// precise after hours of play. White and Value noise step through slices of time and take it as it is.
+	const float Z = NoiseType >= 2 ? frac(Time * Speed / PrismNoiseTau) * PrismNoiseTau : Time * Speed;
+	float Sum = 0.0;
+	float Weight = 0.0;
+	float Amplitude = 1.0;
+	[loop] for (int Octave = 0; Octave < OctaveCount; ++Octave)
+	{
+		// A whole number of cells per tile in every octave keeps the tile seamless.
+		int Period = max(1, int(round(Scale * pow(max(Lacunarity, 1.0), float(Octave)))));
+		if (NoiseType == 3)
+		{
+			Period = max(2, Period + (Period & 1));
+		}
+		const uint OctaveSeed = uint(max(Seed, 0.0)) + uint(Octave) * 0x9e3779b9u;
+		// Octaves on grids that line up share their zero points and show the grid; a shift inside the tile breaks
+		// that and still repeats with the tile.
+		const float2 Shift = Octave == 0 ? float2(0.0, 0.0) : float2(
+			PrismNoiseUnit(PrismNoiseHash(OctaveSeed ^ 0x68e31da4u)), PrismNoiseUnit(PrismNoiseHash(OctaveSeed ^ 0xb5297a4du)));
+		Sum += Amplitude * PrismNoiseLayer(NoiseType, UV + Shift, Period, Z, OctaveSeed, Jitter, SpotSize, SpotVariation, Softness, WorleyOutput);
+		Weight += Amplitude;
+		Amplitude *= saturate(Gain);
+	}
+
+	float Value = Weight > 0.0 ? Sum / Weight : 0.0;
+	Value = saturate((Value - 0.5) * Contrast + 0.5);
+	if (Invert > 0.5)
+	{
+		Value = 1.0 - Value;
+	}
+	return Value;
+}
+
+// The colour and opacity a noise value gets in Color Mode, before the Image fill's tint.
+float4 PrismNoiseColor(float Value, float Mode, float3 ColorA, float AlphaA, float3 ColorB, float AlphaB)
+{
+	if (Mode < 0.5)
+	{
+		return lerp(float4(ColorA, AlphaA), float4(ColorB, AlphaB), Value);
+	}
+	// Grain: white above the middle, black below, as opaque as it is far from the middle.
+	const float Signed = Value * 2.0 - 1.0;
+	return float4((Signed > 0.0 ? 1.0 : 0.0).xxx, abs(Signed));
+}
