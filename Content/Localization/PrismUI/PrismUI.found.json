@@ -1,0 +1,29 @@
+[
+	{
+		"kind": "not translatable",
+		"uses": [
+			{
+				"text": "Prism Dark",
+				"place": "/PrismUI/Themes/UI_PrismThemeDark.UI_PrismThemeDark.DisplayName"
+			}
+		]
+	},
+	{
+		"kind": "not translatable",
+		"uses": [
+			{
+				"text": "Prism Dark, Color Blind",
+				"place": "/PrismUI/Themes/UI_PrismThemeDarkColorBlind.UI_PrismThemeDarkColorBlind.DisplayName"
+			}
+		]
+	},
+	{
+		"kind": "not translatable",
+		"uses": [
+			{
+				"text": "Prism Light, Color Blind",
+				"place": "/PrismUI/Themes/UI_PrismThemeLightColorBlind.UI_PrismThemeLightColorBlind.DisplayName"
+			}
+		]
+	}
+]

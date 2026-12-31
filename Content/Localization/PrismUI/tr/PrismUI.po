@@ -1,0 +1,392 @@
+﻿# PrismUI Turkish translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: PrismUI\n"
+"POT-Creation-Date: 2026-12-31 21:44\n"
+"PO-Revision-Date: 2026-12-31 21:44\n"
+"Language-Team: \n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Key:	BuiltInDarkTheme
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Core/PrismTheme.cpp(366)
+#: Plugins/PrismUI/Source/PrismUI/Private/Core/PrismTheme.cpp(366)
+msgctxt "PrismUI"
+msgid "Prism Dark"
+msgstr "Prism Koyu"
+
+#. Key:	BuiltInLightTheme
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Core/PrismTheme.cpp(504)
+#: Plugins/PrismUI/Source/PrismUI/Private/Core/PrismTheme.cpp(504)
+msgctxt "PrismUI"
+msgid "Prism Light"
+msgstr "Prism Açık"
+
+#. Key:	KeyEsc
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(14)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(14)
+msgctxt "PrismUI"
+msgid "Esc"
+msgstr "Esc"
+
+#. Key:	KeyEnter
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(15)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(15)
+msgctxt "PrismUI"
+msgid "Enter"
+msgstr "Enter"
+
+#. Key:	KeySpace
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(16)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(16)
+msgctxt "PrismUI"
+msgid "Space"
+msgstr "Boşluk"
+
+#. Key:	KeyBackspace
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(17)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(17)
+msgctxt "PrismUI"
+msgid "Backspace"
+msgstr "Backspace"
+
+#. Key:	KeyTab
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(18)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(18)
+msgctxt "PrismUI"
+msgid "Tab"
+msgstr "Tab"
+
+#. Key:	KeyDelete
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(19)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(19)
+msgctxt "PrismUI"
+msgid "Del"
+msgstr "Del"
+
+#. Key:	KeyShift
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(20)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(20)
+msgctxt "PrismUI"
+msgid "Shift"
+msgstr "Shift"
+
+#. Key:	KeyCtrl
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(22)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(22)
+msgctxt "PrismUI"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. Key:	KeyAlt
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(24)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(24)
+msgctxt "PrismUI"
+msgid "Alt"
+msgstr "Alt"
+
+#. Key:	KeyPageUp
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(26)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(26)
+msgctxt "PrismUI"
+msgid "PgUp"
+msgstr "PgUp"
+
+#. Key:	KeyPageDown
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(27)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(27)
+msgctxt "PrismUI"
+msgid "PgDn"
+msgstr "PgDn"
+
+#. Key:	KeyLeftMouse
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(28)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(28)
+msgctxt "PrismUI"
+msgid "LMB"
+msgstr "Sol Tık"
+
+#. Key:	KeyRightMouse
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(29)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(29)
+msgctxt "PrismUI"
+msgid "RMB"
+msgstr "Sağ Tık"
+
+#. Key:	KeyMiddleMouse
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(30)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(30)
+msgctxt "PrismUI"
+msgid "MMB"
+msgstr "Orta Tık"
+
+#. Key:	KeyThumbMouse
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(31)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(31)
+msgctxt "PrismUI"
+msgid "M4"
+msgstr "M4"
+
+#. Key:	KeyThumbMouse2
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(32)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(32)
+msgctxt "PrismUI"
+msgid "M5"
+msgstr "M5"
+
+#. Key:	KeyWheelUp
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(33)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(33)
+msgctxt "PrismUI"
+msgid "Wheel Up"
+msgstr "Tekerlek Yukarı"
+
+#. Key:	KeyWheelDown
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(34)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(34)
+msgctxt "PrismUI"
+msgid "Wheel Down"
+msgstr "Tekerlek Aşağı"
+
+#. Key:	PadA
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(36)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(36)
+msgctxt "PrismUI"
+msgid "A"
+msgstr "A"
+
+#. Key:	PadB
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(37)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(37)
+msgctxt "PrismUI"
+msgid "B"
+msgstr "B"
+
+#. Key:	PadX
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(38)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(38)
+msgctxt "PrismUI"
+msgid "X"
+msgstr "X"
+
+#. Key:	PadY
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(39)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(39)
+msgctxt "PrismUI"
+msgid "Y"
+msgstr "Y"
+
+#. Key:	PadLB
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(40)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(40)
+msgctxt "PrismUI"
+msgid "LB"
+msgstr "LB"
+
+#. Key:	PadRB
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(41)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(41)
+msgctxt "PrismUI"
+msgid "RB"
+msgstr "RB"
+
+#. Key:	PadLT
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(42)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(42)
+msgctxt "PrismUI"
+msgid "LT"
+msgstr "LT"
+
+#. Key:	PadRT
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(43)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(43)
+msgctxt "PrismUI"
+msgid "RT"
+msgstr "RT"
+
+#. Key:	PadLS
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(44)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(44)
+msgctxt "PrismUI"
+msgid "LS"
+msgstr "LS"
+
+#. Key:	PadRS
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(45)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(45)
+msgctxt "PrismUI"
+msgid "RS"
+msgstr "RS"
+
+#. Key:	PadView
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(46)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(46)
+msgctxt "PrismUI"
+msgid "View"
+msgstr "Görünüm"
+
+#. Key:	PadMenu
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(47)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(47)
+msgctxt "PrismUI"
+msgid "Menu"
+msgstr "Menü"
+
+#. Key:	PadDPadUp
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(48)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(48)
+msgctxt "PrismUI"
+msgid "D-pad Up"
+msgstr "D-pad Yukarı"
+
+#. Key:	PadDPadDown
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(49)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(49)
+msgctxt "PrismUI"
+msgid "D-pad Down"
+msgstr "D-pad Aşağı"
+
+#. Key:	PadDPadLeft
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(50)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(50)
+msgctxt "PrismUI"
+msgid "D-pad Left"
+msgstr "D-pad Sol"
+
+#. Key:	PadDPadRight
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(51)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(51)
+msgctxt "PrismUI"
+msgid "D-pad Right"
+msgstr "D-pad Sağ"
+
+#. Key:	PadCross
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(57)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(57)
+msgctxt "PrismUI"
+msgid "✕"
+msgstr "✕"
+
+#. Key:	PadCircle
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(58)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(58)
+msgctxt "PrismUI"
+msgid "○"
+msgstr "○"
+
+#. Key:	PadSquare
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(59)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(59)
+msgctxt "PrismUI"
+msgid "□"
+msgstr "□"
+
+#. Key:	PadTriangle
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(60)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(60)
+msgctxt "PrismUI"
+msgid "△"
+msgstr "△"
+
+#. Key:	PadL1
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(61)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(61)
+msgctxt "PrismUI"
+msgid "L1"
+msgstr "L1"
+
+#. Key:	PadR1
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(62)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(62)
+msgctxt "PrismUI"
+msgid "R1"
+msgstr "R1"
+
+#. Key:	PadL2
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(63)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(63)
+msgctxt "PrismUI"
+msgid "L2"
+msgstr "L2"
+
+#. Key:	PadR2
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(64)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(64)
+msgctxt "PrismUI"
+msgid "R2"
+msgstr "R2"
+
+#. Key:	PadL3
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(65)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(65)
+msgctxt "PrismUI"
+msgid "L3"
+msgstr "L3"
+
+#. Key:	PadR3
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(66)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(66)
+msgctxt "PrismUI"
+msgid "R3"
+msgstr "R3"
+
+#. Key:	PadCreate
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(67)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(67)
+msgctxt "PrismUI"
+msgid "Create"
+msgstr "Oluştur"
+
+#. Key:	PadOptions
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(68)
+#: Plugins/PrismUI/Source/PrismUI/Private/Styles/PrismKeyGlyphs.cpp(68)
+msgctxt "PrismUI"
+msgid "Options"
+msgstr "Seçenekler"
+
+#. Key:	BadgeOverMax
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismBadge.cpp(119)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismBadge.cpp(119)
+msgctxt "PrismUI"
+msgid "{0}+"
+msgstr "{0}+"
+
+#. Key:	KeySelectorListening
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismKeySelector.cpp(102)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismKeySelector.cpp(102)
+msgctxt "PrismUI"
+msgid "Press a key"
+msgstr "Bir tuşa bas"
+
+#. Key:	KeySelectorEmpty
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismKeySelector.cpp(103)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismKeySelector.cpp(103)
+msgctxt "PrismUI"
+msgid "Unbound"
+msgstr "Atanmamış"
+
+#. Key:	SelectJoin
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismSelect.cpp(553)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismSelect.cpp(553)
+msgctxt "PrismUI"
+msgid ", "
+msgstr ", "
+
+#. Key:	DialogYes
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismShowDialog.cpp(65)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismShowDialog.cpp(65)
+msgctxt "PrismUI"
+msgid "Yes"
+msgstr "Evet"
+
+#. Key:	DialogNo
+#. SourceLocation:	Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismShowDialog.cpp(71)
+#: Plugins/PrismUI/Source/PrismUI/Private/Widgets/PrismShowDialog.cpp(71)
+msgctxt "PrismUI"
+msgid "No"
+msgstr "Hayır"

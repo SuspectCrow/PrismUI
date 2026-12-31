@@ -16,6 +16,7 @@ strokes and shadows, and a widget library built on both. It works beside UMG and
   action bar, key selector and more.
 - **Input:** made for mouse, keyboard and gamepad, through CommonUI.
 - **Accessibility:** reduced motion, text size and colour-blind themes.
+- **Languages:** the plugin's own words (Yes, No, key names) are in English and Turkish.
 - **Editor:** a token picker, a token editor, gradient and fill windows, and checks for wrong token names on save.
 
 ## Install
@@ -75,6 +76,13 @@ The plugin has no input actions of its own. For Accept and Back keys, make an In
 - [`AI/INDEX.md`](AI/INDEX.md): every class and struct in one line.
 - [`AI/Reference/`](AI/Reference): settings, functions and events of each one.
 - [`AI/TOKENS.md`](AI/TOKENS.md): the tokens of the built-in theme.
+
+## Languages
+
+The plugin's own words are translated in `Content/Localization/PrismUI`, a localization target the engine loads and packages by
+itself. Two things are the project's part: the language has to be in **Project Settings > Packaging > Languages to Package**, and
+**Internationalization Support** there has to cover it. When your project has its own translation of one of these words, with the same
+namespace and key, that one is shown.
 
 ## Development
 

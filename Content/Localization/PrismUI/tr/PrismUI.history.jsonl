@@ -1,0 +1,54 @@
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["BuiltInDarkTheme"],"source":"Prism Dark","translation":"Prism Koyu"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["BuiltInLightTheme"],"source":"Prism Light","translation":"Prism Açık"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyEsc"],"source":"Esc","translation":"Esc"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyEnter"],"source":"Enter","translation":"Enter"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeySpace"],"source":"Space","translation":"Boşluk"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyBackspace"],"source":"Backspace","translation":"Backspace"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyTab"],"source":"Tab","translation":"Tab"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyDelete"],"source":"Del","translation":"Del"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyShift"],"source":"Shift","translation":"Shift"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyCtrl"],"source":"Ctrl","translation":"Ctrl"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyAlt"],"source":"Alt","translation":"Alt"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyPageUp"],"source":"PgUp","translation":"PgUp"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyPageDown"],"source":"PgDn","translation":"PgDn"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyLeftMouse"],"source":"LMB","translation":"Sol Tık"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyRightMouse"],"source":"RMB","translation":"Sağ Tık"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyMiddleMouse"],"source":"MMB","translation":"Orta Tık"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyThumbMouse"],"source":"M4","translation":"M4"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyThumbMouse2"],"source":"M5","translation":"M5"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyWheelUp"],"source":"Wheel Up","translation":"Tekerlek Yukarı"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeyWheelDown"],"source":"Wheel Down","translation":"Tekerlek Aşağı"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadA"],"source":"A","translation":"A"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadB"],"source":"B","translation":"B"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadX"],"source":"X","translation":"X"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadY"],"source":"Y","translation":"Y"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadLB"],"source":"LB","translation":"LB"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadRB"],"source":"RB","translation":"RB"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadLT"],"source":"LT","translation":"LT"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadRT"],"source":"RT","translation":"RT"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadLS"],"source":"LS","translation":"LS"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadRS"],"source":"RS","translation":"RS"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadView"],"source":"View","translation":"Görünüm"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadMenu"],"source":"Menu","translation":"Menü"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadDPadUp"],"source":"D-pad Up","translation":"D-pad Yukarı"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadDPadDown"],"source":"D-pad Down","translation":"D-pad Aşağı"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadDPadLeft"],"source":"D-pad Left","translation":"D-pad Sol"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadDPadRight"],"source":"D-pad Right","translation":"D-pad Sağ"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadCross"],"source":"✕","translation":"✕"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadCircle"],"source":"○","translation":"○"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadSquare"],"source":"□","translation":"□"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadTriangle"],"source":"△","translation":"△"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadL1"],"source":"L1","translation":"L1"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadR1"],"source":"R1","translation":"R1"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadL2"],"source":"L2","translation":"L2"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadR2"],"source":"R2","translation":"R2"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadL3"],"source":"L3","translation":"L3"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadR3"],"source":"R3","translation":"R3"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadCreate"],"source":"Create","translation":"Oluştur"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["PadOptions"],"source":"Options","translation":"Seçenekler"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["BadgeOverMax"],"source":"{0}+","translation":"{0}+"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeySelectorListening"],"source":"Press a key","translation":"Bir tuşa bas"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["KeySelectorEmpty"],"source":"Unbound","translation":"Atanmamış"}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["SelectJoin"],"source":", ","translation":", "}
+{"time":"2026-12-31T20:55:12.268Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["DialogYes"],"source":"Yes","translation":"Evet"}
+{"time":"2026-12-31T20:55:36.021Z","state":"draft","by":"Claude Opus 5.6","kind":"ai","from":"ai","namespace":"PrismUI","keys":["DialogNo"],"source":"No","translation":"Hayır"}

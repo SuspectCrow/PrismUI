@@ -11,6 +11,13 @@
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"EnabledByDefault": false,
+	"LocalizationTargets": [
+		{
+			"Name": "PrismUI",
+			"LoadingPolicy": "Game",
+			"ConfigGenerationPolicy": "Never"
+		}
+	],
 	"Modules": [
 		{
 			"Name": "PrismUIShaders",
