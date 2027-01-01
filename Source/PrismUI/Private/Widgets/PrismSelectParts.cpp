@@ -57,6 +57,8 @@ UPrismSelectList::UPrismSelectList(const FObjectInitializer& ObjectInitializer)
 	bEnableScrollAnimation = false;
 	// The dropdown's highlight is the list's selection, so moving it selects; the select chooses only on accept.
 	bSelectItemOnNavigation = true;
+	// The select moves the focus into its dropdown itself.
+	bReturnFocusToSelection = false;
 }
 
 //~ UPrismSelectEntry

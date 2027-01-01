@@ -316,6 +316,12 @@ bool FPrismListViewNavigationTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Tile View: moving does not select"), Get(SelectOnNavigation, UPrismTileView::StaticClass()));
 	TestTrue(TEXT("Tile View: left and right go on across lines"), Get(WrapHorizontal, UPrismTileView::StaticClass()));
 	TestTrue(TEXT("Select's list: moving the highlight still selects, as before"), Get(SelectOnNavigation, UPrismSelectList::StaticClass()));
+	const FBoolProperty* ReturnFocus = FindFProperty<FBoolProperty>(UListView::StaticClass(), TEXT("bReturnFocusToSelection"));
+	if (TestNotNull(TEXT("The engine still has Return Focus To Selection"), ReturnFocus))
+	{
+		TestTrue(TEXT("List View: the focus comes back to the chosen row"), Get(ReturnFocus, UPrismListView::StaticClass()));
+		TestTrue(TEXT("Tile View: the focus comes back to the chosen tile"), Get(ReturnFocus, UPrismTileView::StaticClass()));
+	}
 
 	TGuardValue<bool> AcceptCppEntry(UPrismTestListEntry::StaticClass()->bCooked, true);
 	const FFocusEvent ByNavigation(EFocusCause::Navigation, 0);
@@ -344,6 +350,26 @@ bool FPrismListViewNavigationTest::RunTest(const FString& Parameters)
 
 	TestFalse(TEXT("Gamepad focus entering the list selects nothing"), FocusSelects(List));
 	TestFalse(TEXT("...nor entering the tile view"), FocusSelects(Tiles));
+	// Moving the focus needs a window, but the view first scrolls to where it will go: to a chosen item that is out of view.
+	const TArray<UObject*> ManyItems = MakeItems(NumItems);
+	const auto FocusGoesToChosen = [&](const TCHAR* Kind, UListView* View)
+	{
+		View->SetSelectionMode(ESelectionMode::Single);
+		View->SetListItems(ManyItems);
+		const TSharedRef<STableViewBase> Slate = StaticCastSharedRef<STableViewBase>(View->TakeWidget());
+		TickView(*Slate);
+		View->SetSelectedItem(ManyItems.Last());
+		TickView(*Slate);
+		View->ScrollToTop();
+		TickView(*Slate);
+		TestEqual(FString::Printf(TEXT("%s: scrolled away from the chosen item"), Kind), Slate->GetScrollOffset(), 0.f);
+		Slate->OnFocusReceived(FGeometry(), ByNavigation);
+		TickView(*Slate);
+		TestTrue(FString::Printf(TEXT("%s: focus entering it goes to the chosen item (offset %.2f)"), Kind, Slate->GetScrollOffset()), Slate->GetScrollOffset() > 1.f);
+		static_cast<UWidget*>(View)->ReleaseSlateResources(true);
+	};
+	FocusGoesToChosen(TEXT("List View"), MakeList<UPrismListView>(World));
+	FocusGoesToChosen(TEXT("Tile View"), MakeList<UPrismTileView>(World));
 	TestTrue(TEXT("With Select Item On Navigation on, entering the tile view selects as CommonUI does"), FocusSelects(SelectingTiles));
 
 	return true;

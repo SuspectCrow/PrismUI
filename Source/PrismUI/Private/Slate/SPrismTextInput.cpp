@@ -186,7 +186,8 @@ void SPrismTextInput::SetVisuals(const FPrismTextInputVisuals& InVisuals)
 	HintBlock->SetColorAndOpacity(FSlateColor(Visuals.HintColor));
 
 	const bool bPaddedIcons = Visuals.IconSpacing > 0.f;
-	LeadingIconBox->SetWidthOverride(Visuals.IconSize);
+	// The space after the icon is inside the box: without it in the width, it would squeeze the icon.
+	LeadingIconBox->SetWidthOverride(Visuals.IconSize + (bPaddedIcons ? Visuals.IconSpacing : 0.f));
 	LeadingIconBox->SetHeightOverride(Visuals.IconSize);
 	LeadingIconBox->SetPadding(FMargin(0.f, 0.f, bPaddedIcons ? Visuals.IconSpacing : 0.f, 0.f));
 	LeadingIconImage->SetColorAndOpacity(FSlateColor(Visuals.IconColor));

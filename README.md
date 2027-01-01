@@ -73,7 +73,8 @@ The plugin has no input actions of its own. For Accept and Back keys, make an In
 ## See it all
 
 Open `/PrismUI/Showcase/L_PrismShowcase` and press **Play**: the widgets on one screen, with the theme, the text size and reduced motion to
-change on top. So far it has the pages Foundations and Buttons. It is not part of a Shipping build.
+change on top. Nine pages: foundations, shapes, text and icons, buttons, inputs, lists, status and keys, overlays, and a small game screen made
+of them. It is not part of a Shipping build.
 
 ## Documentation
 

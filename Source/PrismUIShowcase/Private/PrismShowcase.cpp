@@ -7,6 +7,7 @@
 #include "Input/CommonUIInputTypes.h"
 #include "InputAction.h"
 #include "PrismUIShowcaseModule.h"
+#include "Types/NavigationMetaData.h"
 #include "Widgets/PrismButton.h"
 #include "Widgets/PrismSelect.h"
 #include "Widgets/PrismSelectParts.h"
@@ -17,13 +18,40 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(PrismShowcase)
 
+namespace PrismShowcasePrivate
+{
+	TSharedPtr<SWidget> FindFocusable(const TSharedRef<SWidget>& Widget)
+	{
+		if (!Widget->IsEnabled() || !Widget->GetVisibility().IsVisible())
+		{
+			return nullptr;
+		}
+		if (Widget->SupportsKeyboardFocus())
+		{
+			return Widget;
+		}
+		FChildren* Children = Widget->GetChildren();
+		for (int32 Index = 0; Index < Children->Num(); ++Index)
+		{
+			if (const TSharedPtr<SWidget> Found = FindFocusable(Children->GetChildAt(Index)))
+			{
+				return Found;
+			}
+		}
+		return nullptr;
+	}
+}
+
 UPrismShowcase::UPrismShowcase(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	bIsBackHandler = true;
 	bIsBackActionDisplayedInActionBar = true;
+	// After a dialog the focus goes back to the button that opened it, not to the page list.
+	bAutoRestoreFocus = true;
 	// The showcase is for the people who make a game: its texts must not end up in the game's translation list.
-	OverrideBackActionDisplayName = INVTEXT("Close");
+	// "Back" and not "Close": CommonUI's action bar keeps this name while a screen on the page of lists takes the key.
+	OverrideBackActionDisplayName = INVTEXT("Back");
 }
 
 void UPrismShowcase::NativeConstruct()
@@ -181,8 +209,15 @@ void UPrismShowcase::SetUpNavigation()
 	// keyboard or a gamepad could not get from the page list to the settings, or to a page whose first control is lower.
 	FCustomWidgetNavigationDelegate LeavePart;
 	LeavePart.BindDynamic(this, &ThisClass::GetNextPart);
-	PageTabs->SetNavigationRuleCustom(EUINavigation::Right, LeavePart);
 	PageTabs->SetNavigationRuleCustomBoundary(EUINavigation::Up, LeavePart);
+	if (const TSharedPtr<SWidget> Tabs = PageTabs->GetCachedWidget())
+	{
+		// Past UMG, whose rule can only name a UMG widget. The rule for Up above made the metadata.
+		if (const TSharedPtr<FNavigationMetaData> Rules = Tabs->GetMetaData<FNavigationMetaData>())
+		{
+			Rules->SetNavigationCustom(EUINavigation::Right, EUINavigationRule::Custom, FNavigationDelegate::CreateWeakLambda(this, [this](EUINavigation) { return FindFirstControl(); }));
+		}
+	}
 	PageScroll->SetNavigationRuleCustomBoundary(EUINavigation::Left, LeavePart);
 	PageScroll->SetNavigationRuleCustomBoundary(EUINavigation::Up, LeavePart);
 	for (UWidget* Setting : TArray<UWidget*>({ ThemeSelect, TextSizeStepper, ReducedMotionSwitch }))
@@ -195,8 +230,6 @@ UWidget* UPrismShowcase::GetNextPart(EUINavigation Direction)
 {
 	switch (Direction)
 	{
-	case EUINavigation::Right:
-		return FindFirstControl();
 	case EUINavigation::Up:
 		return ThemeSelect->GetHeader();
 	default:
@@ -204,21 +237,11 @@ UWidget* UPrismShowcase::GetNextPart(EUINavigation Direction)
 	}
 }
 
-UWidget* UPrismShowcase::FindFirstControl() const
+TSharedPtr<SWidget> UPrismShowcase::FindFirstControl() const
 {
-	UWidget* First = nullptr;
-	if (const UUserWidget* Page = GetPage())
-	{
-		Page->WidgetTree->ForEachWidget([&First](UWidget* Widget)
-		{
-			const TSharedPtr<SWidget> Slate = First ? nullptr : Widget->GetCachedWidget();
-			if (Slate && Slate->SupportsKeyboardFocus() && Widget->GetIsEnabled())
-			{
-				First = Widget;
-			}
-		});
-	}
-	return First;
+	const UUserWidget* Page = GetPage();
+	const TSharedPtr<SWidget> Slate = Page ? Page->GetCachedWidget() : nullptr;
+	return Slate ? PrismShowcasePrivate::FindFocusable(Slate.ToSharedRef()) : nullptr;
 }
 
 void UPrismShowcase::HandlePreviousPage()

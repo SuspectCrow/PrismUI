@@ -11,6 +11,8 @@ UPrismListView::UPrismListView(const FObjectInitializer& ObjectInitializer)
 {
 	// Moving with the d-pad or the left stick moves focus only; accept (a click) selects. Owner's choice, 2026-12-13.
 	bSelectItemOnNavigation = false;
+	// Coming back with keys or a gamepad, the focus goes to the chosen item. The engine leaves it on the list itself, which shows nothing.
+	bReturnFocusToSelection = true;
 }
 
 const FPrismScrollLook& UPrismListView::GetEffectiveLook() const

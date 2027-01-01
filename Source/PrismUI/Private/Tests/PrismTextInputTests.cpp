@@ -3,6 +3,7 @@
 #include "Slate/SPrismShape.h"
 #include "Slate/SPrismTextInput.h"
 #include "Tests/PrismTestCommon.h"
+#include "Engine/Texture2D.h"
 #include "UObject/Package.h"
 #include "Widgets/PrismTextInput.h"
 
@@ -10,6 +11,25 @@
 
 namespace PrismTextInputTestsPrivate
 {
+	/** The first widget of a type inside another one. */
+	TSharedPtr<SWidget> FindInside(SWidget& Widget, FName Type)
+	{
+		FChildren* Children = Widget.GetChildren();
+		for (int32 Index = 0; Index < Children->Num(); ++Index)
+		{
+			const TSharedRef<SWidget> Child = Children->GetChildAt(Index);
+			if (Child->GetType() == Type)
+			{
+				return Child;
+			}
+			if (const TSharedPtr<SWidget> Found = FindInside(*Child, Type))
+			{
+				return Found;
+			}
+		}
+		return nullptr;
+	}
+
 	bool HasFill(const FPrismShapeDesc& Desc, const FLinearColor& Color)
 	{
 		return Desc.Fills.Num() >= 1 && PrismTests::NearlyEqual(Desc.Fills[0].Color, Color);
@@ -147,6 +167,37 @@ bool FPrismTextInputWidgetTest::RunTest(const FString& Parameters)
 	}
 	Widget->ReleaseSlateResources(true);
 	TestEqual(TEXT("Releasing Slate resources unregisters the input"), FPrismThemeRegistry::GetNumRegisteredWidgets(), RegisteredBefore);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismTextInputIconSizeTest, "PrismUI.TextInput.LeadingIconSize", PrismTests::Flags)
+bool FPrismTextInputIconSizeTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismTextInputTestsPrivate;
+
+	FPrismTextInputVisuals Visuals;
+	Visuals.IconSize = 20.f;
+	Visuals.IconSpacing = 8.f;
+	FSlateBrush Icon;
+	Icon.SetResourceObject(NewObject<UTexture2D>(GetTransientPackage()));
+	const TSharedRef<SPrismTextInput> Input = SNew(SPrismTextInput);
+	Input->SetVisuals(Visuals);
+	Input->SetLeadingIcon(Icon);
+	const TSharedPtr<SWidget> Image = FindInside(*Input, TEXT("SImage"));
+	if (!TestTrue(TEXT("The input has an icon"), Image && Image->GetParentWidget()))
+	{
+		return false;
+	}
+	SWidget& Box = *Image->GetParentWidget();
+	Input->SlatePrepass(1.f);
+	FArrangedChildren Arranged(EVisibility::All);
+	Box.ArrangeChildren(FGeometry::MakeRoot(FVector2f(Box.GetDesiredSize()), FSlateLayoutTransform()), Arranged, /*bUpdateAttributes*/ false);
+	if (TestEqual(TEXT("The box holds the icon"), Arranged.Num(), 1))
+	{
+		const FVector2f Size = FVector2f(Arranged[0].Geometry.GetLocalSize());
+		TestEqual(TEXT("The icon is as wide as its size says: the space beside it is not taken from it"), Size.X, 20.f, 0.01f);
+		TestEqual(TEXT("...and as tall"), Size.Y, 20.f, 0.01f);
+	}
 	return true;
 }
 

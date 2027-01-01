@@ -13,6 +13,8 @@ UPrismTileView::UPrismTileView(const FObjectInitializer& ObjectInitializer)
 	// goes on to the next line's first tile, left at its start back to the line before. Owner's choices, 2026-12-13.
 	bSelectItemOnNavigation = false;
 	bWrapHorizontalNavigation = true;
+	// Coming back with keys or a gamepad, the focus goes to the chosen item. The engine leaves it on the list itself, which shows nothing.
+	bReturnFocusToSelection = true;
 }
 
 const FPrismScrollLook& UPrismTileView::GetEffectiveLook() const
@@ -28,6 +30,8 @@ EPrismWidgetState UPrismTileView::GetThumbStateFlags() const
 TSharedRef<STableViewBase> UPrismTileView::RebuildListWidget()
 {
 	const TSharedRef<SPrismTileView<UObject*>> TileWidget = ConstructTileView<SPrismTileView>();
+	// The engine's tile view never reads this argument (UE 5.8: STileView::Construct), only its list and tree do.
+	TileWidget->SetReturnFocusToSelection(bReturnFocusToSelection);
 	MyBar = TileWidget->GetPrismScrollBar();
 	MyFrame = TileWidget->GetScrollFrame();
 	MyBar->SetOnInteractionChanged(FSimpleDelegate::CreateUObject(this, &UPrismTileView::HandleBarInteractionChanged));

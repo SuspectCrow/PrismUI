@@ -109,11 +109,12 @@ private:
 	UFUNCTION()
 	void HandleTextSizeSelected(int32 Index, UObject* Item);
 
-	/** Where the arrow keys go from the edge of the page list, the page or the settings. */
+	/** Where the arrow keys go from the edge of the page list, the page or the settings. Into a page: see FindFirstControl. */
 	UFUNCTION()
 	UWidget* GetNextPart(EUINavigation Direction);
 
-	UWidget* FindFirstControl() const;
+	/** The first thing of the page that takes the focus. A Slate widget: a link in a Prism Rich Text has no widget of its own. */
+	TSharedPtr<SWidget> FindFirstControl() const;
 
 	void HandleReducedMotionChanged(bool bReduced);
 	void HandlePreviousPage();
