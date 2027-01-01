@@ -89,6 +89,10 @@ struct PRISMUI_API FPrismMenuLook
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Headings")
 	FMargin HeadingPadding = FMargin(10.f, 8.f, 10.f, 4.f);
 
+	/** A theme number token for each side of Heading Padding. It comes before the number; a side with None keeps its number. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Headings")
+	FPrismSideTokens HeadingPaddingTokens;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Separators")
 	FPrismColor SeparatorColor = FPrismColor(FName(TEXT("Border")));
 
@@ -98,6 +102,10 @@ struct PRISMUI_API FPrismMenuLook
 	/** Space around a separator's line. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Separators")
 	FMargin SeparatorPadding = FMargin(0.f, 4.f);
+
+	/** A theme number token for each side of Separator Padding. It comes before the number; a side with None keeps its number. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Separators")
+	FPrismSideTokens SeparatorPaddingTokens;
 
 	/** Seconds the pointer has to stay on a row before its submenu opens or the one beside it closes. Keys do not wait. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Submenus", meta = (ClampMin = "0"))

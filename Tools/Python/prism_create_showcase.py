@@ -169,7 +169,7 @@ def make_key(name):
 
 
 def get_input():
-    """The actions that turn the pages and the sample screen's two, and their keys."""
+    """The actions that turn the pages and the sample screen's three, and their keys."""
     def get_action(name, description):
         def set_up(action):
             action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
@@ -180,14 +180,21 @@ def get_input():
     next_page = get_action("IA_PrismShowcaseNextPage", "Next page")
     equip = get_action("IA_PrismShowcaseEquip", "Equip")
     drop = get_action("IA_PrismShowcaseDrop", "Drop")
+    # For its key hint only: the Prism Menu component listens for these keys itself.
+    menu = get_action("IA_PrismShowcaseMenu", "Menu")
 
-    def set_up_context(context):
-        for action, keys in ((previous_page, ("Q", "Gamepad_LeftShoulder")), (next_page, ("E", "Gamepad_RightShoulder")),
-                             (equip, ("F", "Gamepad_FaceButton_Top")), (drop, ("X", "Gamepad_FaceButton_Left"))):
-            for name in keys:
+    keys = ((previous_page, ("Q", "Gamepad_LeftShoulder")), (next_page, ("E", "Gamepad_RightShoulder")), (equip, ("F", "Gamepad_RightTrigger")),
+            (drop, ("X", "Gamepad_FaceButton_Left")), (menu, ("RightMouseButton", "Gamepad_FaceButton_Top")))
+    wanted = [(action.get_name(), name) for action, names in keys for name in names]
+    context = get_or_make(INPUT_FOLDER, "IMC_PrismShowcase", unreal.InputMappingContext, unreal.InputMappingContext_Factory(), lambda context: None)
+    mappings = context.get_editor_property("default_key_mappings").get_editor_property("mappings")
+    if [(each.get_editor_property("action").get_name(), str(each.get_editor_property("key").get_editor_property("key_name"))) for each in mappings] != wanted:
+        context.unmap_all()
+        for action, names in keys:
+            for name in names:
                 context.map_key(action, make_key(name))
-
-    context = get_or_make(INPUT_FOLDER, "IMC_PrismShowcase", unreal.InputMappingContext, unreal.InputMappingContext_Factory(), set_up_context)
+        save(context)
+        unreal.log(f"[PrismShowcase] Keys={len(wanted)}")
     return previous_page, next_page, context
 
 
@@ -968,10 +975,12 @@ def make_sample(name):
         write(screen.add(unreal.PrismCheckBox, quests, widget_name, below(12)), label_text=quest)
 
     bottom = screen.add(unreal.HorizontalBox, bag_page, slot={"padding": unreal.Margin(0, 16, 0, 0), "horizontal_alignment": unreal.HorizontalAlignment.H_ALIGN_RIGHT})
-    for action, label in (("Equip", "Equip"), ("Drop", "Hold to drop")):
+    for action, label in (("Menu", "Menu"), ("Equip", "Equip"), ("Drop", "Hold to drop")):
         hint = screen.add(unreal.PrismKeyHint, bottom, slot={"vertical_alignment": MIDDLE, "padding": unreal.Margin(20, 0, 8, 0)}, Source="InputAction")
         hint.set_editor_property("input_action", find(f"{INPUT_FOLDER}/IA_PrismShowcase{action}"))
         screen.text(bottom, label, "Label.Medium", slot={"vertical_alignment": MIDDLE})
+    # Its rows come from the page.
+    check(unreal.PrismWidgetScripting.add_component_to_widget(screen.blueprint, unreal.PrismMenuComponent, "Bag"), "Could not add the bag's menu")
     return screen.finish(tab_switchers={"Tabs": "TabPages"}, checked_controls=["QuestLantern"], items=[make_item(*values) for values in (
         ("Old sword", "Sword", 1, "Found near the first lantern. <c color=\"Warning\">Burns</> what fears the light.", False, 31, 20),
         ("Round shield", "Shield", 1, "Oak and iron. It has stopped worse than wolves.", False, 6, 12),

@@ -47,6 +47,7 @@ The plugin's own source is rarely needed: the reference has its comments.
 | question to the player | node Show Prism Dialog or Show Prism Confirm (`PrismShowDialogAction`, `PrismShowConfirmAction`) |
 | short message | node Show Prism Notification (`PrismNotificationLibrary`) |
 | help on hover or focus | component `PrismTooltipComponent` on the widget |
+| what can be done with an item (right click) | component `PrismMenuComponent` on the widget or the whole list; or the node Show Prism Menu (`PrismShowMenuAction`) |
 | what the keys do | `PrismActionBar` for the screen, `PrismKeyHint` for one key |
 | choosing a key | `PrismKeySelector` |
 | waiting | a button's Set Is Loading; `PrismSpinner`; `PrismSkeleton` in place of content |
@@ -69,6 +70,7 @@ PrismButton: {"LabelText": "Resume", "Variant": "Primary", "ControlSize": "Large
 - `set_properties` answers false when one name is wrong, but sets the others: read the values back.
 - Unknown keys inside a struct and unknown token names give no error there. Token names are checked when the asset is saved: read the log.
 - In Python `set_editor_property("LabelText", ...)` takes the same names. In C++ call the setters on the page.
+- Python adds a component with `unreal.PrismWidgetScripting.add_component_to_widget(blueprint, unreal.PrismMenuComponent, "Bag")`, which returns it. Compile after it.
 - A new Blueprint of a Prism widget starts with its ready layout. Its parts are found by name (each page lists them): keep those names.
 - Space between widgets is the slot's Padding; space inside a shape is its Content Padding.
 

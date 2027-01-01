@@ -20,7 +20,7 @@ One screen, two themes. Only the theme is different:
 - **Shapes:** round, cut or smooth corners, several fills (solid, gradient, image, material), strokes and shadows.
 - **Text:** theme text styles, gradients, several shadows, rich text with icons and links.
 - **Widgets:** button, check box, switch, radio group, tab bar, slider, stepper, select, text input, progress bar and ring,
-  layered bar, list and tile view, scroll box, sections, dialog, notifications, tooltip, badge, spinner, skeleton, key hint,
+  layered bar, list and tile view, scroll box, sections, dialog, notifications, tooltip, context menu, badge, spinner, skeleton, key hint,
   action bar, key selector and more.
 - **Input:** made for mouse, keyboard and gamepad, through CommonUI.
 - **Accessibility:** reduced motion, text size and colour-blind themes.

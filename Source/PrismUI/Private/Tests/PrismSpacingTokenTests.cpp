@@ -161,7 +161,7 @@ bool FPrismStylePaddingTokensTest::RunTest(const FString& Parameters)
 			++Checked;
 		}
 	}
-	TestEqual(TEXT("All of them were seen"), Checked, 20);
+	TestEqual(TEXT("All of them were seen"), Checked, 24);
 	return true;
 }
 

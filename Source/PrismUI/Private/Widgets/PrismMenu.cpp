@@ -251,7 +251,7 @@ void UPrismMenu::BuildRows()
 			Heading->SetTypography(Look.HeadingTypography);
 			Heading->SetTextColor(Look.HeadingColor);
 			Heading->SetText(Item.Text);
-			Lines->AddChildToVerticalBox(Heading)->SetPadding(Look.HeadingPadding);
+			Lines->AddChildToVerticalBox(Heading)->SetPadding(Look.HeadingPaddingTokens.Resolve(Theme, Look.HeadingPadding));
 		}
 		else
 		{
@@ -261,7 +261,7 @@ void UPrismMenu::BuildRows()
 			LineSize.bOverrideHeight = true;
 			LineSize.Height = Look.SeparatorThickness.Resolve(Theme);
 			Line->SetSizeConstraints(LineSize);
-			Lines->AddChildToVerticalBox(Line)->SetPadding(Look.SeparatorPadding);
+			Lines->AddChildToVerticalBox(Line)->SetPadding(Look.SeparatorPaddingTokens.Resolve(Theme, Look.SeparatorPadding));
 		}
 		Rows.Add(Row);
 	}

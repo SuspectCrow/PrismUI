@@ -66,9 +66,9 @@ public:
 	int32 MenuZOrder = 9000;
 
 	/**
-	 * The Input Action that opens the menu of the focused widget (Prism Menu component), usually on the gamepad's top face
-	 * button. Its keys come from the player's mapping contexts, such as the UI Mapping Context. The keyboard's Menu key and
-	 * Shift+F10 open it too, without an action.
+	 * The Input Action that opens the menu of the focused widget (Prism Menu component). Its keys come from the player's
+	 * mapping contexts, such as the UI Mapping Context. Empty: the gamepad's top face button opens it. The keyboard's Menu
+	 * key and Shift+F10 always do.
 	 */
 	UPROPERTY(Config, EditAnywhere, Category = "Menu")
 	TSoftObjectPtr<UInputAction> MenuAction;

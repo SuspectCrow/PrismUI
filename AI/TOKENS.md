@@ -18,4 +18,4 @@ A project's own theme can add names and change values: read its Colors, Numbers,
 
 **Sounds:** Sound.Back, Sound.Click, Sound.Close, Sound.Error, Sound.Hover, Sound.Notify, Sound.Open, Sound.Tick, Sound.Toggle
 
-**Styles:** Button.Danger, Button.Ghost, Button.Outline, Button.Primary, Button.Secondary, Button.Tab, Dialog.Default, Section.Default, Select.Default
+**Styles:** Button.Danger, Button.Ghost, Button.Outline, Button.Primary, Button.Secondary, Button.Tab, Dialog.Default, Menu.Default, Section.Default, Select.Default

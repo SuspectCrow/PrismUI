@@ -5,11 +5,14 @@
 #include "Components/WidgetSwitcher.h"
 #include "Core/PrismTheme.h"
 #include "Core/PrismThemeLibrary.h"
+#include "Core/PrismUISettings.h"
 #include "Framework/Application/SlateApplication.h"
 #include "PrismShowcaseListsPage.h"
 #include "PrismShowcasePage.h"
 #include "PrismShowcaseSamplePage.h"
 #include "PrismShowcaseScreen.h"
+#include "Extensions/UIComponentUserWidgetExtension.h"
+#include "Tests/PrismScreenGame.h"
 #include "Types/NavigationMetaData.h"
 #include "Types/ReflectionMetadata.h"
 #include "UObject/UObjectIterator.h"
@@ -18,6 +21,9 @@
 #include "Widgets/PrismDialog.h"
 #include "Widgets/PrismListView.h"
 #include "Widgets/PrismLoadingFill.h"
+#include "Widgets/PrismMenu.h"
+#include "Widgets/PrismMenuComponent.h"
+#include "Widgets/PrismMenuRow.h"
 #include "Widgets/PrismReveal.h"
 #include "Widgets/PrismScreenStack.h"
 #include "Widgets/PrismSectionParts.h"
@@ -265,10 +271,11 @@ bool FPrismShowcaseElementsTest::RunTest(const FString& Parameters)
 			Page->WidgetTree->ForEachWidget([&Shown](UWidget* Widget) { Shown.Add(Widget->GetClass()); });
 		}
 	}
-	// What a page cannot hold: the parts that other elements make for themselves, and the dialog, which a button of the
-	// Overlays page opens.
+	// What a page cannot hold: the parts that other elements make for themselves, and the dialog and the menu, which
+	// a button of the Overlays page and an item of the sample screen's bag open.
 	const TSet<const UClass*> Elsewhere = {
-		UPrismActionButton::StaticClass(), UPrismDialog::StaticClass(), UPrismLoadingFill::StaticClass(), UPrismSectionToggle::StaticClass(),
+		UPrismActionButton::StaticClass(), UPrismDialog::StaticClass(), UPrismLoadingFill::StaticClass(), UPrismMenu::StaticClass(),
+		UPrismMenuRow::StaticClass(), UPrismSectionToggle::StaticClass(),
 		UPrismSelectAnchor::StaticClass(), UPrismSelectEntry::StaticClass(), UPrismSelectHeader::StaticClass(), UPrismSelectList::StaticClass(),
 		UPrismSelectMenu::StaticClass(), UPrismStepperArrow::StaticClass(), UPrismStepperPips::StaticClass() };
 	int32 Count = 0;
@@ -377,6 +384,97 @@ bool FPrismShowcaseSampleTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The last one leaves an empty place"), Item->IsEmpty());
 		TestFalse(TEXT("...with nothing to drop"), Drop->GetIsEnabled());
 	}
+	return true;
+}
+
+// The bag's menu on a screen, each time with one device only: the mouse, the keyboard and the gamepad.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismShowcaseBagMenuTest, "PrismUI.Showcase.BagMenu", PrismShowcaseTests::Flags | EAutomationTestFlags::NonNullRHI)
+
+bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
+{
+	PrismTests::FScreenGame Game;
+	UClass* Class = LoadClass<UPrismShowcase>(nullptr, PrismShowcaseTests::ShowcasePath);
+	TStrongObjectPtr<UPrismShowcase> Showcase(Class ? CreateWidget<UPrismShowcase>(Game.Controller, Class) : nullptr);
+	if (!TestNotNull(TEXT("The showcase loads"), Showcase.Get()))
+	{
+		return false;
+	}
+	Showcase->AddToViewport();
+	Showcase->ShowPage(Showcase->Pages.Num() - 1);
+	const UPrismShowcaseSamplePage* Page = Cast<UPrismShowcaseSamplePage>(Showcase->GetPage());
+	const UUIComponentUserWidgetExtension* Components = Page ? Page->GetExtension<UUIComponentUserWidgetExtension>() : nullptr;
+	UPrismMenuComponent* Menu = Components ? Cast<UPrismMenuComponent>(Components->GetComponent(UPrismMenuComponent::StaticClass(), TEXT("Bag"))) : nullptr;
+	UPrismTileView* Bag = Page ? Page->WidgetTree->FindWidget<UPrismTileView>(TEXT("Bag")) : nullptr;
+	if (!TestTrue(TEXT("The bag has a menu"), Menu && Bag))
+	{
+		return false;
+	}
+	const auto GetItem = [Bag](int32 Index) { return Cast<UPrismShowcaseItem>(Bag->GetItemAt(Index)); };
+	const auto GetMiddle = [](const UWidget* Widget)
+	{
+		return Widget ? FVector2D(Widget->GetCachedGeometry().GetAbsolutePositionAtCoordinates(FVector2f(0.5f, 0.5f))) : FVector2D::ZeroVector;
+	};
+	const auto GetTile = [Bag, &GetItem](int32 Index) { return Bag->GetEntryWidgetFromItem(GetItem(Index)); };
+	// The list makes its tiles when it is laid out.
+	constexpr int32 MaxFramesToWait = 30;
+	for (int32 Frame = 0; Frame < MaxFramesToWait && (!GetTile(2) || GetTile(2)->GetCachedGeometry().GetLocalSize().IsNearlyZero()); ++Frame)
+	{
+		Game.Tick();
+	}
+	// Rows of the bag's menu: 0 the name, 1 Equip, 2 Send to, 3 Split, 4 Favorite, 5 a line, 6 Drop.
+	const auto GetRow = [Menu](int32 Index) { return Menu->IsMenuOpen() ? Menu->GetMenu()->GetRow(Index) : nullptr; };
+
+	// The mouse: the third item, lamp oil, of which there are several.
+	UPrismShowcaseItem* Oil = GetItem(2);
+	const int32 OilCount = Oil->Data.Count;
+	if (!TestTrue(TEXT("There are several of the third item"), OilCount > 1))
+	{
+		return false;
+	}
+	Game.Click(GetMiddle(GetTile(2)), EKeys::RightMouseButton);
+	TestTrue(TEXT("A right click on an item opens its menu"), Menu->IsMenuOpen() && Menu->GetListItem() == Oil);
+	TestTrue(TEXT("...and selects it"), Bag->GetSelectedItem<UObject>() == Oil);
+	Game.Click(GetMiddle(GetRow(4)), EKeys::LeftMouseButton);
+	TestTrue(TEXT("Favorite is turned on and the menu stays"), Oil->Data.bFavorite && Menu->IsMenuOpen());
+	Game.Click(GetMiddle(GetRow(3)), EKeys::LeftMouseButton);
+	TestFalse(TEXT("Split closes it"), Menu->IsMenuOpen());
+	TestEqual(TEXT("...and half of them go to an empty place"), GetItem(Page->Items.Num())->Data.Count, OilCount / 2);
+	TestEqual(TEXT("...the rest stay"), Oil->Data.Count, OilCount - OilCount / 2);
+	Game.Click(GetMiddle(GetTile(Page->Items.Num() + 2)), EKeys::RightMouseButton);
+	TestFalse(TEXT("An empty place has no menu"), Menu->IsMenuOpen());
+
+	// The keyboard: the first item, of which there is one. Its menu opens over its tile.
+	UPrismShowcaseItem* Sword = GetItem(0);
+	Bag->SetSelectedItem(Sword);
+	Bag->SetFocus();
+	Game.Tick();
+	const TSharedPtr<SWidget> BagFocus = Game.GetFocused();
+	Game.Press(EKeys::F10, /*bShift*/ true);
+	TestTrue(TEXT("Shift+F10 opens the menu of the selected item"), Menu->IsMenuOpen() && Menu->GetListItem() == Sword);
+	const FVector2D MenuStart = Menu->IsMenuOpen() ? FVector2D(Menu->GetMenu()->GetPanel()->GetCachedGeometry().GetAbsolutePosition()) : FVector2D::ZeroVector;
+	TestTrue(TEXT("...over its tile"), GetTile(0)->GetCachedGeometry().IsUnderLocation(MenuStart));
+	TestTrue(TEXT("One thing cannot be split"), GetRow(3) && !GetRow(3)->GetItem()->bEnabled && !GetRow(3)->GetItem()->DisabledReason.IsEmpty());
+	Game.Press(EKeys::Down);
+	Game.Press(EKeys::Right);
+	Game.Press(EKeys::Enter);
+	TestTrue(TEXT("A row of Send to is chosen"), !Menu->IsMenuOpen() && Sword->IsEmpty());
+	TestTrue(TEXT("The focus is back on the bag"), BagFocus && Game.GetFocused() == BagFocus);
+
+	// The gamepad: the second item.
+	UPrismShowcaseItem* Shield = GetItem(1);
+	Bag->SetSelectedItem(Shield);
+	{
+		const TGuardValue<TSoftObjectPtr<UInputAction>> NoAction(GetMutableDefault<UPrismUISettings>()->MenuAction, TSoftObjectPtr<UInputAction>());
+		Game.Press(EKeys::Gamepad_FaceButton_Top);
+	}
+	TestTrue(TEXT("The top face button opens the menu of the selected item"), Menu->IsMenuOpen() && Menu->GetListItem() == Shield);
+	Game.Press(EKeys::Gamepad_DPad_Up);
+	// CommonUI moves a gamepad's pointer to the middle of what has the focus with the engine's ticker, which does not run in a test.
+	Game.App.SetCursorPos(GetMiddle(Menu->GetMenu()));
+	Game.Press(EKeys::Gamepad_FaceButton_Bottom);
+	TestTrue(TEXT("Drop is chosen"), !Menu->IsMenuOpen() && Shield->IsEmpty());
+	TestTrue(TEXT("The focus is back on the bag"), Game.GetFocused() == BagFocus);
+	Showcase->RemoveFromParent();
 	return true;
 }
 

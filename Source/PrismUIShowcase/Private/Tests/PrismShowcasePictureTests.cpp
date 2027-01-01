@@ -24,7 +24,10 @@
 #include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 #include "Widgets/PrismButton.h"
+#include "Widgets/PrismMenu.h"
 #include "Widgets/PrismScreenStack.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SCanvas.h"
 
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
@@ -439,6 +442,66 @@ bool FPrismShowcaseButtonPicturesTest::RunTest(const FString& Parameters)
 		{
 			Check(*this, Name, Row);
 		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismShowcaseMenuPictureTest, "PrismUI.Showcase.MenuPicture", PrismShowcasePictures::DrawFlags)
+
+bool FPrismShowcaseMenuPictureTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismShowcasePictures;
+	// An open menu is not on a page. Beside it stands its submenu, which needs a real screen to open.
+	const FScreen Screen(*this, TEXT("Sample"));
+	if (!Screen.bReady)
+	{
+		return false;
+	}
+	const TArray<UPrismMenuItem*> Children = {
+		UPrismMenuItem::MakePrismMenuItem(TEXT("Chest"), INVTEXT("The chest"), NAME_None), UPrismMenuItem::MakePrismMenuItem(TEXT("Camp"), INVTEXT("The camp"), NAME_None) };
+	const TArray<UPrismMenuItem*> Items = {
+		UPrismMenuItem::MakePrismMenuHeading(INVTEXT("Old sword")),
+		UPrismMenuItem::MakePrismMenuItem(TEXT("Equip"), INVTEXT("Equip"), TEXT("Shield")),
+		UPrismMenuItem::MakePrismSubmenu(INVTEXT("Send to"), TEXT("Next"), Children),
+		UPrismMenuItem::MakePrismMenuItem(TEXT("Split"), INVTEXT("Split"), NAME_None, /*bDanger*/ false, /*bEnabled*/ false),
+		UPrismMenuItem::MakePrismMenuCheck(TEXT("Favorite"), INVTEXT("Favorite"), /*bChecked*/ true),
+		UPrismMenuItem::MakePrismMenuSeparator(),
+		UPrismMenuItem::MakePrismMenuItem(TEXT("Drop"), INVTEXT("Drop"), TEXT("Delete"), /*bDanger*/ true) };
+	Items[1]->Key = EKeys::F;
+	Items.Last()->Key = EKeys::X;
+	for (const FLook& Look : Looks)
+	{
+		Screen.Show(Look);
+		const FString Name = FString(TEXT("Menu_")) + Look.Name;
+		const TSharedRef<SVirtualWindow> Window = SNew(SVirtualWindow).Size(FVector2D(WindowSize));
+		const TSharedRef<SCanvas> Ground = SNew(SCanvas);
+		Window->SetContent(Ground);
+		TArray<TStrongObjectPtr<UPrismMenu>> Menus;
+		for (const TArray<UPrismMenuItem*>* Rows : { &Items, &Children })
+		{
+			TStrongObjectPtr<UPrismMenu>& Menu = Menus.Emplace_GetRef(CreateWidget<UPrismMenu>(Screen.Game.Showcase->GetOwningPlayer(), UPrismMenu::StaticClass()));
+			Menu->Setup(*Rows, nullptr, NAME_None, Screen.Game.Showcase.Get());
+			const TSharedRef<SWidget> Slate = Menu->TakeWidget();
+			// The highlight: on Send to, and on the submenu's first row.
+			for (int32 Step = 0; Step < (Rows == &Items ? 2 : 1); ++Step)
+			{
+				Slate->OnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::Down, FModifierKeysState(), 0, false, 0, 0));
+			}
+			Ground->AddSlot().Position(FVector2D(Rows == &Items ? 24.0 : 520.0, 24.0)).Size(FVector2D(480.0, 600.0))
+			[
+				SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Top) [ Slate ]
+			];
+		}
+		FPicture Whole;
+		// Twice, as for a page: the icons are asked for when it is drawn.
+		DrawWindow(Window, Whole, 2);
+		FinishLoading();
+		FPicture Part;
+		if (TestTrue(Name + TEXT(": it is drawn"), DrawWindow(Window, Whole) && Cut(Whole, FSlateRect(0.f, 0.f, 900.f, 560.f), Part)))
+		{
+			Check(*this, Name, Part);
+		}
+		Window->SetContent(SNullWidget::NullWidget);
 	}
 	return true;
 }

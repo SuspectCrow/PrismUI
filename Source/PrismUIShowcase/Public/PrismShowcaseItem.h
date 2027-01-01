@@ -32,6 +32,10 @@ struct PRISMUISHOWCASE_API FPrismShowcaseItemData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
 	bool bNew = false;
 
+	/** Turned on and off in the sample screen's menu. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	bool bFavorite = false;
+
 	/** Out of 50. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item", meta = (ClampMin = "0", ClampMax = "50"))
 	int32 Damage = 0;

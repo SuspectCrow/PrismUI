@@ -1,7 +1,10 @@
 #include "Widgets/PrismMenuComponent.h"
 
+#include "Blueprint/IUserListEntry.h"
 #include "Blueprint/UserWidget.h"
+#include "Components/ListView.h"
 #include "Components/PanelWidget.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Misc/DataValidation.h"
 #include "Styles/PrismMenuStyle.h"
 #include "Widgets/PrismMenu.h"
@@ -64,18 +67,51 @@ void UPrismMenuComponent::Open(bool bAtPointer)
 		return;
 	}
 	CloseMenu();
+	UWidget& Around = FindListItem(*Host, bAtPointer);
 	OnMenuOpening.Broadcast(this);
 	if (Items.IsEmpty())
 	{
 		// The game has nothing to offer for it now.
 		return;
 	}
-	Menu = UPrismMenu::Show(Host, ObjectPtrDecay(Items), Host, bAtPointer, Style, StyleName);
+	Menu = UPrismMenu::Show(Host, ObjectPtrDecay(Items), &Around, bAtPointer, Style, StyleName);
 	if (Menu)
 	{
 		Menu->OnItemChosen.AddDynamic(this, &UPrismMenuComponent::HandleChosen);
 		Menu->OnClosed.AddDynamic(this, &UPrismMenuComponent::HandleClosed);
 	}
+}
+
+UWidget& UPrismMenuComponent::FindListItem(UWidget& Host, bool bAtPointer)
+{
+	ListItem = nullptr;
+	UListView* List = Cast<UListView>(&Host);
+	if (!List)
+	{
+		return Host;
+	}
+	if (!bAtPointer)
+	{
+		ListItem = List->GetSelectedItem();
+		UUserWidget* Entry = List->GetEntryWidgetFromItem(ListItem);
+		return Entry ? static_cast<UWidget&>(*Entry) : Host;
+	}
+	const FVector2D Pointer = FSlateApplication::Get().GetCursorPos();
+	for (UUserWidget* Entry : List->GetDisplayedEntryWidgets())
+	{
+		if (Entry && Entry->GetCachedGeometry().IsUnderLocation(Pointer))
+		{
+			ListItem = List->GetListObjectFromEntry(*Entry);
+			const IUserListEntry* ListEntry = Cast<IUserListEntry>(Entry);
+			if (ListItem && !(ListEntry && ListEntry->IsListItemSelected()))
+			{
+				// The click is the menu's, so the list does not see it.
+				List->SetSelectedItem(ListItem);
+			}
+			return *Entry;
+		}
+	}
+	return Host;
 }
 
 void UPrismMenuComponent::CloseMenu()

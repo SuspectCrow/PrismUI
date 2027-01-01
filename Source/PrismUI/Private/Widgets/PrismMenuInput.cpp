@@ -137,10 +137,14 @@ namespace PrismMenuInputPrivate
 				return true;
 			}
 			const UInputAction* Action = GetDefault<UPrismUISettings>()->MenuAction.LoadSynchronous();
+			if (!Action)
+			{
+				return KeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Top;
+			}
 			const UWidget* Host = Component.GetOwner().Get();
 			const ULocalPlayer* Player = Host ? Host->GetOwningLocalPlayer() : nullptr;
 			const UEnhancedInputLocalPlayerSubsystem* EnhancedInput = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
-			return Action && EnhancedInput && EnhancedInput->QueryKeysMappedToAction(Action).Contains(KeyEvent.GetKey());
+			return EnhancedInput && EnhancedInput->QueryKeysMappedToAction(Action).Contains(KeyEvent.GetKey());
 		}
 
 		TWeakObjectPtr<UPrismMenuComponent> Pressed;

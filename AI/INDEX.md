@@ -21,6 +21,8 @@ Each name is a page: `Reference/<name>.md`.
 - PrismLayeredBar: One bar that shows a value with the things that change it: health with the part poison will take, a maximum lowered by hunger, the damage just taken fading out behind the fill.
 - PrismListView: CommonUI's List View with a Prism scroll bar.
 - PrismLoadingFill: The fill of a Prism Button whose Busy Mode is Fill: it grows from the left with Set Loading Progress.
+- PrismMenu: An open menu on the viewport: what a right click on an item, a player or a map marker offers.
+- PrismMenuRow: A row of a Prism Menu: an icon or a check mark, a text, and a key or a submenu arrow.
 - PrismProgressBar: A progress bar with an independent track, fill and buffer.
 - PrismRadioButton: A radio button: one choice out of several.
 - PrismRadioGroup: A row or column of options of which one is selected.
@@ -66,6 +68,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismKeyHintStyle: A Prism Key Hint design as an asset, to share between hints and action bars.
 - PrismKeySelectorStyle: A Prism Key Selector design as an asset, to share between the selectors of a settings screen.
 - PrismLayeredBarStyle: A shared layered bar design: one asset per kind of bar (health with poison and a hunger cap, stamina with a weight cap).
+- PrismMenuStyle: A shared design for Prism Menus: assign it to many and edit it once.
 - PrismProgressBarStyle
 - PrismScrollStyle
 - PrismSectionStyle: A shared design for Prism Sections: assign it to many and edit it once.
@@ -87,11 +90,14 @@ Each name is a page: `Reference/<name>.md`.
 
 - PrismCommonButtonStyle: The CommonUI button style Prism buttons use.
 - PrismInputSubsystem: Gives every local player the UI's input mappings (Project Settings > Prism UI > UI Mapping Context): the keys of accept and back that CommonUI and the Prism action bar look up.
+- PrismMenuComponent: Gives the widget it is added to a context menu: Add Component > Prism Menu in the Widget Blueprint's Details panel.
+- PrismMenuItem: One line of a Prism Menu.
 - PrismNotificationLibrary: Notifications from a Blueprint graph (see Prism Notification Subsystem).
 - PrismNotificationSubsystem: The notifications of one local player: which are shown, for how long, and where.
 - PrismSelectOption: A ready-made item for a Prism Select: a label, a value to tell options apart, and room for anything else.
 - PrismShowConfirmAction: The Show Prism Confirm node: a yes / no question that goes on from Yes or from No.
 - PrismShowDialogAction: The Show Prism Dialog node: opens a dialog and goes on from On Result when a button is chosen.
+- PrismShowMenuAction: The Show Prism Menu node: opens a menu and goes on from On Chosen with the chosen row, or from On Cancelled.
 - PrismThemeLibrary: Blueprint access to themes and tokens, plus the token lists the details panel shows in its dropdowns.
 - PrismThemeSubsystem: Holds the themes of one running game: the active theme and, optionally, a theme per local player.
 - PrismTooltipComponent: Gives the widget it is added to a tooltip: Add Component > Prism Tooltip in the Widget Blueprint's Details panel.
@@ -125,6 +131,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismLayeredBarLook: The design of a layered bar: a track and the layers drawn inside it, bottom to top.
 - PrismLook: The look of a widget in one state: its shape, the colour of its content and a render transform.
 - PrismLookOverride: What one interaction state changes.
+- PrismMenuLook: The design of a Prism Menu and of the submenus it opens: the panel, its rows, headings and separators.
 - PrismNamedStyle: A widget's hold on a style its theme names (the theme's Styles list).
 - PrismNotification: Something to tell the player in a corner of the screen, without stopping them.
 - PrismPadding: Space on each side.

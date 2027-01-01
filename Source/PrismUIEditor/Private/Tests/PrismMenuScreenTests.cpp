@@ -5,26 +5,18 @@
 #include "Components/Border.h"
 #include "Components/VerticalBox.h"
 #include "Core/PrismUISettings.h"
-#include "Engine/Engine.h"
-#include "Engine/GameInstance.h"
-#include "Engine/GameViewportClient.h"
-#include "Engine/LocalPlayer.h"
-#include "Engine/World.h"
 #include "EnhancedInputSubsystems.h"
 #include "Extensions/UIComponentUserWidgetExtension.h"
-#include "Framework/Application/SlateApplication.h"
-#include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FeedbackContext.h"
-#include "Slate/SceneViewport.h"
 #include "Tests/PrismMenuScreenTestListener.h"
+#include "Tests/PrismScreenGame.h"
 #include "UIComponentUtils.h"
 #include "UIComponentWidgetBlueprintExtension.h"
 #include "UObject/Package.h"
-#include "UObject/StrongObjectPtr.h"
 #include "WidgetBlueprint.h"
 #include "WidgetBlueprintFactory.h"
 #include "Widgets/PrismButton.h"
@@ -32,111 +24,16 @@
 #include "Widgets/PrismMenuRow.h"
 #include "Widgets/PrismShape.h"
 #include "Widgets/PrismShowMenu.h"
-#include "Widgets/SViewport.h"
-#include "Widgets/SWindow.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 namespace PrismMenuScreenTestsPrivate
 {
+	using PrismTests::FScreenGame;
+
 	constexpr int32 MaxFramesToWait = 30;
 	/** The keyboard's Menu key, which has no FKey. */
 	constexpr uint32 MenuKeyCode = 0x5D;
-
-	/** A running game with one player in a window of its own. */
-	struct FScreenGame
-	{
-		FScreenGame()
-			: App(FSlateApplication::Get())
-			, CursorBefore(App.GetCursorPos())
-			, GameInstance(NewObject<UGameInstance>(GEngine))
-		{
-			GameInstance->InitializeStandalone();
-			World = GameInstance->GetWorld();
-			UGameViewportClient* Client = NewObject<UGameViewportClient>(GEngine);
-			GameInstance->GetWorldContext()->GameViewport = Client;
-			Client->Init(*GameInstance->GetWorldContext(), GameInstance.Get(), /*bCreateNewAudioDevice*/ false);
-
-			ViewportWidget = SNew(SViewport).EnableGammaCorrection(false);
-			Window = SNew(SWindow).AutoCenter(EAutoCenter::None).ScreenPosition(FVector2D(60.0, 60.0)).ClientSize(FVector2D(1280.0, 720.0)).FocusWhenFirstShown(false)
-			[
-				ViewportWidget.ToSharedRef()
-			];
-			App.AddWindow(Window.ToSharedRef());
-			SceneViewport = Client->CreateViewport(ViewportWidget);
-			ViewportWidget->SetViewportInterface(SceneViewport.ToSharedRef());
-
-			Player = NewObject<ULocalPlayer>(GEngine);
-			GameInstance->AddLocalPlayer(Player, FPlatformUserId::CreateFromInternalId(0));
-			Controller = World->SpawnActor<APlayerController>();
-			World->AddController(Controller);
-			Controller->SetPlayer(Player);
-			Tick(3);
-		}
-
-		~FScreenGame()
-		{
-			App.ClearUserFocus(0);
-			GameInstance->GetWorldContext()->GameViewport->RemoveAllViewportWidgets();
-			App.RequestDestroyWindow(Window.ToSharedRef());
-			App.SetCursorPos(CursorBefore);
-			App.Tick();
-			GameInstance->Shutdown();
-			ViewportWidget.Reset();
-			SceneViewport.Reset();
-			GEngine->DestroyWorldContext(World);
-			World->DestroyWorld(false);
-		}
-
-		void Tick(int32 Frames = 1)
-		{
-			for (int32 Frame = 0; Frame < Frames; ++Frame)
-			{
-				App.Tick();
-			}
-		}
-
-		void Press(const FKey& PressedKey, bool bShift = false, uint32 KeyCode = 0)
-		{
-			const FModifierKeysState Modifiers(bShift, false, false, false, false, false, false, false, false);
-			App.ProcessKeyDownEvent(FKeyEvent(PressedKey, Modifiers, 0, false, 0, KeyCode));
-			App.ProcessKeyUpEvent(FKeyEvent(PressedKey, Modifiers, 0, false, 0, KeyCode));
-			Tick(2);
-		}
-
-		void PointAt(const FVector2D& Position)
-		{
-			App.SetCursorPos(Position);
-			App.ProcessMouseMoveEvent(MakePointer(Position, EKeys::Invalid, false));
-			Tick(2);
-		}
-
-		void Click(const FVector2D& Position, const FKey& Button)
-		{
-			PointAt(Position);
-			App.ProcessMouseButtonDownEvent(nullptr, MakePointer(Position, Button, true));
-			Tick();
-			App.ProcessMouseButtonUpEvent(MakePointer(Position, Button, false));
-			Tick(2);
-		}
-
-		FPointerEvent MakePointer(const FVector2D& Position, const FKey& Button, bool bDown) const
-		{
-			return FPointerEvent(0u, FSlateApplication::CursorPointerIndex, FVector2f(Position), FVector2f(Position), bDown ? TSet<FKey>({ Button }) : TSet<FKey>(), Button, 0.f, FModifierKeysState());
-		}
-
-		TSharedPtr<SWidget> GetFocused() const { return App.GetUserFocusedWidget(0); }
-
-		FSlateApplication& App;
-		FVector2D CursorBefore;
-		TStrongObjectPtr<UGameInstance> GameInstance;
-		TSharedPtr<SWindow> Window;
-		TSharedPtr<SViewport> ViewportWidget;
-		TSharedPtr<FSceneViewport> SceneViewport;
-		UWorld* World = nullptr;
-		ULocalPlayer* Player = nullptr;
-		APlayerController* Controller = nullptr;
-	};
 
 	FVector2D GetCenter(const UWidget* Widget)
 	{
@@ -299,16 +196,24 @@ bool FPrismMenuScreenTest::RunTest(const FString& Parameters)
 	Game.Press(EKeys::F10);
 	TestFalse(TEXT("F10 alone is not its key"), Bag.SwordMenu->IsMenuOpen());
 
+	{
+		const TGuardValue<TSoftObjectPtr<UInputAction>> NoAction(GetMutableDefault<UPrismUISettings>()->MenuAction, TSoftObjectPtr<UInputAction>());
+		Game.Press(EKeys::Gamepad_FaceButton_Top);
+		TestTrue(TEXT("Without a Menu Action the top face button opens it"), IsInMenu(Bag.SwordMenu));
+		Bag.SwordMenu->CloseMenu();
+		Listener.Take();
+	}
+
 	// The Menu Action, as a gamepad has it.
 	TStrongObjectPtr<UInputAction> Action(NewObject<UInputAction>(GetTransientPackage()));
 	TStrongObjectPtr<UInputMappingContext> Mapping(NewObject<UInputMappingContext>(GetTransientPackage()));
-	Mapping->MapKey(Action.Get(), EKeys::Gamepad_FaceButton_Top);
+	Mapping->MapKey(Action.Get(), EKeys::Gamepad_Special_Left);
 	FModifyContextOptions Now;
 	Now.bForceImmediately = true;
 	Game.Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>()->AddMappingContext(Mapping.Get(), 0, Now);
 	{
 		const TGuardValue<TSoftObjectPtr<UInputAction>> MenuAction(GetMutableDefault<UPrismUISettings>()->MenuAction, TSoftObjectPtr<UInputAction>(Action.Get()));
-		Game.Press(EKeys::Gamepad_FaceButton_Top);
+		Game.Press(EKeys::Gamepad_Special_Left);
 		TestTrue(TEXT("The Menu Action's key opens it"), IsInMenu(Bag.SwordMenu));
 		Game.Press(EKeys::Gamepad_DPad_Down);
 		Game.Press(EKeys::Gamepad_DPad_Right);
