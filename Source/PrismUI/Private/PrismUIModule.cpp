@@ -2,6 +2,7 @@
 
 #include "Core/PrismThemeAssets.h"
 #include "Debug/PrismDebugOverlay.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/CoreDelegates.h"
 #include "Modules/ModuleManager.h"
@@ -21,10 +22,25 @@ namespace PrismUIModulePrivate
 			PrismGradientRamp::LoadMaterial();
 		}
 	}
+
+	/**
+	 * The newer of the engine's two blur filters keeps the alpha of the picture behind, and round corners are blended with that
+	 * alpha. In a packaged game the 3D scene has none, so a background blur with round corners is not drawn there (UE 5.8); the
+	 * editor does not show it. A value in a project's DefaultEngine.ini, [ConsoleVariables], comes before this one.
+	 */
+	void UseBlurFilterThatKeepsRoundCorners()
+	{
+		if (IConsoleVariable* DualKawase = IConsoleManager::Get().FindConsoleVariable(TEXT("UI.SlatePostBlurUseDualKawaseFilter")))
+		{
+			DualKawase->Set(0, ECVF_SetByProjectSetting);
+		}
+	}
 }
 
 void FPrismUIModule::StartupModule()
 {
+	PrismUIModulePrivate::UseBlurFilterThatKeepsRoundCorners();
+
 #if !UE_BUILD_SHIPPING
 	PrismDebugOverlay::Startup();
 #endif
