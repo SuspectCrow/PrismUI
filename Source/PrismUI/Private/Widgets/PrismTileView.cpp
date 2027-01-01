@@ -3,6 +3,7 @@
 #include "Core/PrismTheme.h"
 #include "Slate/SPrismDropMark.h"
 #include "Slate/SPrismTableViews.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Widgets/PrismItemCarry.h"
 #include "Widgets/PrismScrollBarLook.h"
 #include "Widgets/PrismTooltipPresenter.h"
@@ -79,7 +80,14 @@ void UPrismTileView::ApplyLook()
 	{
 		return;
 	}
-	NamedDragStyle.Resolve(*this, DragStyle || !UsesItemDrag() ? NAME_None : DragStyleName, *UPrismDragStyle::StaticClass());
+	if (UsesItemDrag())
+	{
+		NamedDragStyle.Resolve(*this, DragStyle, DragStyleName, PrismDefaultStyles::Get(*UPrismDragStyle::StaticClass()));
+	}
+	else
+	{
+		NamedDragStyle.Reset();
+	}
 	FPrismScrollFrameSettings Settings;
 	Settings.Visibility = BarVisibility;
 	Settings.Placement = BarPlacement;

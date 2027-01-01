@@ -8,7 +8,7 @@ Gives the widget it is added to a context menu: Add Component > Prism Menu in th
 
 - `Items: Array<PrismMenuItem>`: The rows. Empty when the game gives them in On Menu Opening.
 - `Style: PrismMenuStyle`: The menu's design.
-- `StyleName: Name {if Style == nullptr}`: A design the theme has by this name (its Styles list). None, or a name the theme does not have: the built-in design.
+- `StyleName: Name {if Style == nullptr}`: A design the theme has by this name (its Styles list). None, or a name the theme does not have: the theme's Menu.Default, or else the built-in design.
 
 ## Events
 

@@ -119,7 +119,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Prism UI|Dialog")
 	bool IsResultChosen() const { return bResultChosen; }
 
-	/** Uses a style asset for the dialog's design. Null returns to the Look below. */
+	/** Uses a style asset for the dialog's design. Null returns to the Style Name, else the theme's default style, else the Look below. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Dialog")
 	void SetStyle(UPrismDialogStyle* InStyle);
 
@@ -215,7 +215,8 @@ protected:
 
 	/**
 	 * A style the theme has by this name (its Styles list), so another theme can give the dialog another design. None, or a
-	 * name the theme does not have: the Look below. Not used while a Style is set.
+	 * name the theme does not have: the theme's Dialog.Default while the Look below is unchanged, or else the Look. Not used
+	 * while a Style is set.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetDialogStyleOptions"))
 	FName StyleName;

@@ -15,7 +15,7 @@ CommonUI's Tile View with a Prism scroll bar: a grid of entries, such as an inve
 - `bRightStickScroll: bool = true`: The gamepad's right stick scrolls the tiles (up and down, or left and right for a horizontal view) while focus is in the view. It moves the view, not the selection.
 - `RightStickSpeed: float = 1200 [0..] {if bRightStickScroll}`: Slate units per second with the stick tilted all the way. The same at any frame rate.
 - `DragStyle: PrismDragStyle {if bAllowDragDrop}`: The design of a carried item and of the places it is carried over.
-- `DragStyleName: Name {if bAllowDragDrop && DragStyle == nullptr}`: A drag style the theme has by this name. None, or a name the theme does not have: the built-in design.
+- `DragStyleName: Name {if bAllowDragDrop && DragStyle == nullptr}`: A drag style the theme has by this name. None, or a name the theme does not have: the theme's Drag.Default, or else the built-in design.
 - `DragScrollSpeed: float = 700 [0..] {if bAllowDragDrop}`: Slate units per second the view scrolls while an item is held at its edge with the mouse. 0 does not scroll.
 - `ThemeOverride: PrismTheme`: A theme for this widget. Empty follows the surrounding theme.
 
@@ -31,6 +31,6 @@ CommonUI's Tile View with a Prism scroll bar: a grid of entries, such as an inve
 - `CancelItemDrag()`: Puts the item that is carried out of this view back where it was.
 - `GetItemDrag() -> PrismItemDrag`: The item that is carried out of this view now, or none.
 - `PickUpItem(Item: Object) -> bool`: Picks an item of this view up as the Move Action does, to be carried with keys or a gamepad. For a Move row in a menu. Returns false when Allow Drag Drop is off or the game refuses it.
-- `SetDragStyleName(InName: Name)`: Uses the drag style the theme has by this name. None returns to the built-in design.
+- `SetDragStyleName(InName: Name)`: Uses the drag style the theme has by this name. None returns to the theme's Drag.Default, or else the built-in design.
 - `SetThemeOverride(InTheme: PrismTheme)`: Sets a theme for this widget. Null follows the surrounding theme again.
 - `SetBarPlacement(InPlacement: EPrismScrollBarPlacement(Beside|Overlay))`, `SetBarVisibility(InVisibility: EPrismScrollBarVisibility(Always|WhenNeeded|AutoHide))`, `SetDragStyle(InStyle: PrismDragStyle)`, `SetLook(InLook: PrismScrollLook)`, `SetShowEdgeShadows(bInShow: bool)`, `SetStyle(InStyle: PrismScrollStyle)`

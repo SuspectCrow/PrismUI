@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Prism UI|Indicator")
 	UPrismToggleStyle* GetToggleStyle() const { return ToggleStyle; }
 
+	/** Whether it was given a Style, a Look or a width and height other than its Kind's built-in ones. Its Toggle Style does not count. */
+	bool HasOwnLook() const;
+
 	TSharedPtr<SPrismToggleMark> GetSlateMark() const { return MyMark; }
 
 	//~ UPrismStateShape

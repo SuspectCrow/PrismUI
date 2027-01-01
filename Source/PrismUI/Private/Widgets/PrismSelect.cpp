@@ -6,6 +6,7 @@
 #include "Core/PrismSounds.h"
 #include "Core/PrismTextScale.h"
 #include "PrismUIModule.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Widgets/PrismNativeTree.h"
 #include "Widgets/PrismSelectParts.h"
 
@@ -199,7 +200,7 @@ void UPrismSelect::HandleThemeChanged()
 
 void UPrismSelect::RefreshStyle()
 {
-	NamedStyle.Resolve(*this, Style ? NAME_None : StyleName, *UPrismSelectStyle::StaticClass());
+	NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismSelectStyle::StaticClass()), FPrismNamedStyle::IsUntouched(Look, GetDefault<UPrismSelect>()->Look));
 	if (Header)
 	{
 		Header->HandleThemeChanged();

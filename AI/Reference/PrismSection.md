@@ -12,7 +12,7 @@ A titled part of a long page, such as one category of a settings menu: a backgro
 - `bCollapsible: bool`: The player can open and close the section by clicking its header, or with the gamepad's accept on it.
 - `bExpanded: bool = true {if bCollapsible}`: Whether a Collapsible section is open. A view model can bind to it both ways, to keep it for the next time. In the designer a closed section opens while something in its content is selected.
 - `Style: PrismSectionStyle`: The section's design as an asset. When set, it replaces the Look below.
-- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the section another design. None, or a name the theme does not have: the Look below. Not used while a Style is set.
+- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the section another design. None, or a name the theme does not have: the theme's Section.Default while the Look below is unchanged, or else the Look. Not used while a Style is set.
 - `Look: PrismSectionLook {if Style == nullptr}`: This section's own design. Used when no Style asset is set.
 - `bPreviewActive: bool`: Shows the active look in the designer, to design it without running the game. Not used at runtime.
 
@@ -39,6 +39,6 @@ A titled part of a long page, such as one category of a settings menu: a backgro
 - `SetCollapsible(bInCollapsible: bool)`: Lets the player open and close the section by its header. Without it the content always shows.
 - `SetExpanded(bInExpanded: bool)`: Opens (true) or closes a Collapsible section. On Expanded Changed fires when that is a change.
 - `SetShowAsSubTab(bInShowAsSubTab: bool)`: Sets Show As Sub-Tab. Then call Refresh Sections on the Prism Scroll Box, so a linked tab bar remakes its tabs.
-- `SetStyle(InStyle: PrismSectionStyle)`: Uses a style asset for the section's design. Null returns to the Look below.
+- `SetStyle(InStyle: PrismSectionStyle)`: Uses a style asset for the section's design. Null returns to the Style Name, else the theme's default style, else the Look below.
 - `SetStyleName(InName: Name)`: Uses a style the theme has by this name. None returns to the Look.
 - `GetDescription() -> Text`, `GetShowAsSubTab() -> bool`, `GetTitle() -> Text`, `IsCollapsible() -> bool`, `SetDescription(InDescription: Text)`, `SetLook(InLook: PrismSectionLook)`, `SetTitle(InTitle: Text)`

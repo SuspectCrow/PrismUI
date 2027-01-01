@@ -4,6 +4,7 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Core/PrismTheme.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Styles/PrismToggleStyle.h"
 #include "Widgets/PrismIndicator.h"
 #include "Widgets/PrismNativeTree.h"
@@ -57,10 +58,31 @@ const UPrismToggleStyle* UPrismIndicatorButton::GetActiveStyle() const
 	return PrismStyle ? PrismStyle.Get() : NamedStyle.Get<UPrismToggleStyle>();
 }
 
+const UPrismToggleStyle* UPrismIndicatorButton::GetLabelStyle() const
+{
+	return !PrismStyle && NamedStyle.IsDefault() && !PrismNativeTree::IsNativeClass(*this) ? nullptr : GetActiveStyle();
+}
+
+bool UPrismIndicatorButton::TakesDefaultStyle() const
+{
+	if (PrismNativeTree::IsNativeClass(*this))
+	{
+		return true;
+	}
+	// A style from here does not count as the Blueprint's. An indicator of another kind shows something else than the control is.
+	return Indicator && Indicator->GetKind() == IndicatorKind && !HasBlueprintStyle() && !Indicator->HasOwnLook();
+}
+
+bool UPrismIndicatorButton::HasBlueprintStyle() const
+{
+	const UPrismToggleStyle* Has = Indicator ? Indicator->GetToggleStyle() : nullptr;
+	return Has && !(bGaveStyle && Has == GivenStyle.Get());
+}
+
 const FPrismButtonSounds& UPrismIndicatorButton::GetEffectiveSounds() const
 {
-	const UPrismToggleStyle* ActiveStyle = GetActiveStyle();
-	return ActiveStyle && ActiveStyle->bSetSounds ? ActiveStyle->Sounds : Super::GetEffectiveSounds();
+	const UPrismToggleStyle* LabelStyle = GetLabelStyle();
+	return LabelStyle && LabelStyle->bSetSounds ? LabelStyle->Sounds : Super::GetEffectiveSounds();
 }
 
 void UPrismIndicatorButton::SetPrismStyle(UPrismToggleStyle* InStyle)
@@ -83,19 +105,23 @@ void UPrismIndicatorButton::SetStyleName(FName InName)
 
 void UPrismIndicatorButton::RefreshStyle()
 {
-	NamedStyle.Resolve(*this, PrismStyle ? NAME_None : StyleName, *UPrismToggleStyle::StaticClass());
+	NamedStyle.Resolve(*this, PrismStyle, StyleName, PrismDefaultStyles::GetToggle(IndicatorKind), TakesDefaultStyle());
 	const UPrismToggleStyle* ActiveStyle = GetActiveStyle();
 	// A Blueprint may have given its indicator a style: without one here, that stays.
-	if (Indicator && (ActiveStyle || bGaveStyle))
+	if (Indicator && (ActiveStyle || (bGaveStyle && !HasBlueprintStyle())))
 	{
 		bGaveStyle = ActiveStyle != nullptr;
+		GivenStyle = ActiveStyle;
 		Indicator->SetToggleStyle(const_cast<UPrismToggleStyle*>(ActiveStyle));
 	}
 	if (!Label)
 	{
 		return;
 	}
-	Label->SetTypography(ActiveStyle ? ActiveStyle->LabelTypography : LabelTypography);
+	const UPrismToggleStyle* LabelStyle = GetLabelStyle();
+	// A text style chosen on the control stays: the theme's default was not asked for.
+	const bool bOwnTypography = !LabelStyle || (!PrismStyle && NamedStyle.IsDefault() && LabelTypography != GetDefault<UPrismIndicatorButton>()->LabelTypography);
+	Label->SetTypography(bOwnTypography ? LabelTypography : LabelStyle->LabelTypography);
 	ApplyLabelColor();
 	Label->SetText(LabelText);
 	Label->SetVisibility(LabelText.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
@@ -106,7 +132,7 @@ void UPrismIndicatorButton::RefreshStyle()
 		if (PrismNativeTree::IsNativeClass(*this))
 		{
 			const UPrismTheme* Theme = FPrismThemeRegistry::ResolveTheme(this);
-			const float Spacing = ActiveStyle ? ActiveStyle->LabelSpacing.Resolve(Theme)
+			const float Spacing = LabelStyle ? LabelStyle->LabelSpacing.Resolve(Theme)
 				: Theme->GetNumber(PrismSelectionControlsPrivate::LabelSpacingToken, PrismSelectionControlsPrivate::FallbackLabelSpacing);
 			LabelSlot->SetPadding(FMargin(Spacing, 0.f, 0.f, 0.f));
 		}
@@ -130,9 +156,9 @@ void UPrismIndicatorButton::ApplyStates(EPrismWidgetState States, bool bAnimate)
 
 void UPrismIndicatorButton::ApplyLabelColor()
 {
-	if (const UPrismToggleStyle* ActiveStyle = GetActiveStyle())
+	if (const UPrismToggleStyle* LabelStyle = GetLabelStyle())
 	{
-		Label->SetTextColor(bLabelShownDisabled ? ActiveStyle->LabelDisabledColor : ActiveStyle->LabelColor);
+		Label->SetTextColor(bLabelShownDisabled ? LabelStyle->LabelDisabledColor : LabelStyle->LabelColor);
 		bGaveLabelColor = true;
 	}
 	else if (bLabelShownDisabled)

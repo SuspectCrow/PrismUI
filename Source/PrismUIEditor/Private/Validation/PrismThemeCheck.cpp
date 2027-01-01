@@ -8,8 +8,10 @@
 #include "Fonts/CompositeFont.h"
 #include "Materials/MaterialInterface.h"
 #include "Sound/SoundBase.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Styles/PrismGradientPreset.h"
 #include "Styles/PrismStyleAsset.h"
+#include "Styles/PrismToggleStyle.h"
 
 #define LOCTEXT_NAMESPACE "PrismTokenCheck"
 
@@ -206,6 +208,23 @@ namespace PrismThemeCheckPrivate
 		}
 	}
 
+	/** A style under a name that widgets look for by themselves. */
+	void CheckDefaultStyle(const UPrismStyleAsset& Style, const FPrismDefaultStyle& Default, TArray<FIssue>& Issues)
+	{
+		if (!Style.IsA(Default.StyleClass))
+		{
+			Add(Issues, false, FText::Format(LOCTEXT("DefaultStyleClass", "Styles: {0} is a {1}, and the widgets that use it need a {2}. They keep their built-in look"), FText::FromName(Default.Name),
+				Style.GetClass()->GetDisplayNameText(), Default.StyleClass->GetDisplayNameText()));
+			return;
+		}
+		const UPrismToggleStyle* Toggle = Default.Kind.IsSet() ? Cast<UPrismToggleStyle>(&Style) : nullptr;
+		if (Toggle && Toggle->Kind != *Default.Kind)
+		{
+			Add(Issues, false, FText::Format(LOCTEXT("DefaultStyleKind", "Styles: the Kind of {0}'s style {1} is {2}, and its control is a {3}. Set the Kind, or use another style"), FText::FromName(Default.Name),
+				FText::FromString(Style.GetName()), UEnum::GetDisplayValueAsText(Toggle->Kind), UEnum::GetDisplayValueAsText(*Default.Kind)));
+		}
+	}
+
 	void CheckAssets(const UPrismTheme& Theme, TArray<FIssue>& Issues)
 	{
 		const FText IconList = LOCTEXT("Icons", "Icons");
@@ -235,7 +254,12 @@ namespace PrismThemeCheckPrivate
 		}
 		for (const auto& [Name, Entry] : Theme.Styles)
 		{
-			LoadEntry(LOCTEXT("Styles", "Styles"), Name, Entry, false, LOCTEXT("EmptyStyle", "Widgets that name it keep the look they have without it"), Issues);
+			const UPrismStyleAsset* Style = LoadEntry(LOCTEXT("Styles", "Styles"), Name, Entry, false, LOCTEXT("EmptyStyle", "Widgets that name it keep the look they have without it"), Issues);
+			const FPrismDefaultStyle* Default = PrismDefaultStyles::Find(Name);
+			if (Style && Default)
+			{
+				CheckDefaultStyle(*Style, *Default, Issues);
+			}
 		}
 	}
 }

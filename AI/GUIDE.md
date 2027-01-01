@@ -18,7 +18,10 @@ The plugin's own source is rarely needed: the reference has its comments.
 2. **A Prism widget where one exists,** the engine's for pure layout (Overlay, Stack Box, Grid Panel, Spacer). `PrismShape` replaces Border,
    Image backgrounds and Size Box.
 3. **The same look twice is a style:** an asset (Content Browser > Add > Prism UI > Style) set on each widget. If the theme should decide it, put
-   the asset in the theme's **Styles** and give the widgets its name.
+   the asset in the theme's **Styles** and give the widgets its name. For every widget of a kind, add it there under the kind's default name and
+   set nothing on the widgets: `CheckBox.Default`, `Switch.Default`, `RadioButton.Default`, `Tooltip.Default`, `Select.Default`, `Section.Default`,
+   `Dialog.Default`, `Menu.Default`, `Carousel.Default`, `NumberBox.Default`, `Drag.Default`, and `Button.` + the Variant (`Button.Primary`).
+   The order: the widget's style asset, its Style Name or Variant Name, the theme's default, the built-in look. A changed Look keeps out the default.
 4. **Change a state, not a copy.** An interactive look has one Normal and small overrides for Hovered, Pressed, Focused, Selected, Disabled.
 5. **Never edit the plugin's assets.** A game's theme is a child of `/PrismUI/Themes/UI_PrismThemeDark` in the game's content, set in Project Settings >
    Prism UI > Default Theme.

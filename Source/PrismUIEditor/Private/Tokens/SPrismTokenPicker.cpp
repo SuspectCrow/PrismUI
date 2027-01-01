@@ -34,6 +34,8 @@ namespace PrismTokenPickerPrivate
 	constexpr float BarHeight = 6.f;
 	/** The same for every number, so that the bars start in one line. */
 	constexpr float NumberWidth = 40.f;
+	/** The same for every note, so that they start in one line too. */
+	constexpr float NoteWidth = 170.f;
 	/** Numbers from here on mean "as large as it goes" (Radius.Full): they fill the bar and do not scale the others. */
 	constexpr float LargestMeasure = 1000.f;
 	const FMargin LinePadding(8.f, 0.f);
@@ -87,6 +89,17 @@ TArray<FPrismPickerItemPtr> PrismTokenPicker::MakeItems(const FPrismTokenKind& K
 		AddGroup(Items, FText::FromString(Group.Name), Group.Tokens, Kind, Theme);
 	}
 	return Items;
+}
+
+FPrismPickerItemPtr PrismTokenPicker::FindNext(const TArray<FPrismPickerItemPtr>& Items, const FPrismPickerItemPtr& From, int32 Direction)
+{
+	int32 Index = From.IsValid() ? Items.IndexOfByKey(From) : (Direction > 0 ? INDEX_NONE : Items.Num());
+	do
+	{
+		Index += Direction;
+	}
+	while (Items.IsValidIndex(Index) && Items[Index]->IsHeading());
+	return Items.IsValidIndex(Index) ? Items[Index] : nullptr;
 }
 
 void SPrismTokenPicker::Construct(const FArguments& InArgs)
@@ -282,16 +295,10 @@ void SPrismTokenPicker::Choose(FPrismPickerItemPtr Item)
 void SPrismTokenPicker::MoveChoice(int32 Direction)
 {
 	const TArray<FPrismPickerItemPtr> Chosen = List->GetSelectedItems();
-	int32 Index = Chosen.IsEmpty() ? (Direction > 0 ? INDEX_NONE : Items.Num()) : Items.IndexOfByKey(Chosen[0]);
-	do
+	if (const FPrismPickerItemPtr Next = PrismTokenPicker::FindNext(Items, Chosen.IsEmpty() ? nullptr : Chosen[0], Direction))
 	{
-		Index += Direction;
-	}
-	while (Items.IsValidIndex(Index) && Items[Index]->IsHeading());
-	if (Items.IsValidIndex(Index))
-	{
-		Try(Items[Index]);
-		List->RequestScrollIntoView(Items[Index]);
+		Try(Next);
+		List->RequestScrollIntoView(Next);
 	}
 }
 
@@ -401,7 +408,7 @@ TSharedRef<SWidget> PrismTokenPicker::MakeLine(const FPrismPickerItem& Item)
 			]
 		];
 	}
-	const FText Value = !Preview.bFound ? PrismTokenParts::GetMissingText()
+	const FText Value = !Preview.bFound ? (Item.Note.IsEmpty() ? PrismTokenParts::GetMissingText() : FText::GetEmpty())
 		: Preview.AliasOf.IsNone() ? Preview.Text
 		: FText::Format(LOCTEXT("AliasValue", "\u2192 {0}  {1}"), FText::FromName(Preview.AliasOf), Preview.Text);
 	Line->AddSlot()
@@ -416,6 +423,25 @@ TSharedRef<SWidget> PrismTokenPicker::MakeLine(const FPrismPickerItem& Item)
 		.Font(IDetailLayoutBuilder::GetDetailFont())
 		.ColorAndOpacity(Preview.bFound ? FSlateColor::UseSubduedForeground() : FSlateColor(PrismEditorStyle::AmberText))
 	];
+	if (!Item.Note.IsEmpty())
+	{
+		Line->AddSlot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		.Padding(8.f, 0.f, 0.f, 0.f)
+		[
+			SNew(SBox)
+			.WidthOverride(NoteWidth)
+			[
+				SNew(STextBlock)
+				.Text(Item.Note)
+				.ToolTipText(Item.Note)
+				.Font(IDetailLayoutBuilder::GetDetailFont())
+				.ColorAndOpacity(FSlateColor::UseSubduedForeground())
+				.OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+			]
+		];
+	}
 	if (!Preview.Sound.IsNull())
 	{
 		Line->AddSlot()

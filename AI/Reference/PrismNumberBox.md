@@ -19,7 +19,7 @@ A number the player types or moves with "-" and "+": how many to buy, a field of
 - `bUseGrouping: bool = true`: Writes the thousands separator of the player's language: 12,500.
 - `ValueFormat: Text = "{Value}"`: The text around the number, which stands in as {Value}: "{Value}%", "{Value} gold". It is gone while typing.
 - `Style: PrismNumberBoxStyle`: A shared design. When set, it is used instead of the Look below.
-- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the box another design. None, or a name the theme does not have: the Look below. Not used while a Style is set.
+- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the box another design. None, or a name the theme does not have: the theme's NumberBox.Default while the Look below is unchanged, or else the Look. Not used while a Style is set.
 - `Look: PrismNumberBoxLook {if Style == nullptr}`: This box's own design. Used when no Style asset is set.
 - `ThemeOverride: PrismTheme`: A theme for this widget. Empty follows the surrounding theme.
 

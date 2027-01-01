@@ -8,6 +8,7 @@
 #include "Slate/PrismTooltipArrow.h"
 #include "Slate/SPrismShape.h"
 #include "Slate/SPrismTooltipTrigger.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Styles/PrismTooltipStyle.h"
 #include "Widgets/PrismNativeTree.h"
 #include "Widgets/PrismShape.h"
@@ -67,7 +68,8 @@ void UPrismTooltipWidget::SetStyle(UPrismTooltipStyle* InStyle, FName InStyleNam
 {
 	const bool bHadStyle = GetActiveStyle() != nullptr;
 	Style = InStyle;
-	NamedStyle.Resolve(*this, Style ? NAME_None : InStyleName, *UPrismTooltipStyle::StaticClass());
+	// A Blueprint has a design of its own, which only a style it was given replaces.
+	NamedStyle.Resolve(*this, Style, InStyleName, PrismDefaultStyles::Get(*UPrismTooltipStyle::StaticClass()), PrismNativeTree::IsNativeClass(*this));
 	const UPrismTooltipStyle* ActiveStyle = GetActiveStyle();
 	// Again for the same asset too: it may have been edited since the tooltip was last shown.
 	if (ActiveStyle || bHadStyle)

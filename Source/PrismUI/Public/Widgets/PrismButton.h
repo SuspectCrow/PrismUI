@@ -60,11 +60,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Prism UI|Button")
 	FName GetTrailingIconName() const { return TrailingIconName; }
 
-	/** Uses a style asset for the button's design. Null returns to the Variant Name, or else the Variant. */
+	/** Uses a style asset for the button's design. Null returns to the Variant Name, or else the theme's style for the Variant. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Button")
 	void SetPrismStyle(UPrismButtonStyle* InStyle);
 
-	/** Uses a style the theme has by this name. None returns to the Variant. */
+	/** Uses a style the theme has by this name. None returns to the theme's style for the Variant, or else the Variant's built-in look. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Button")
 	void SetVariantName(UPARAM(meta = (GetOptions = "PrismUI.PrismThemeLibrary.GetButtonStyleOptions")) FName InName);
 
@@ -141,7 +141,8 @@ protected:
 
 	/**
 	 * A look the theme has by this name (its Styles list), so another theme can give the button another shape. None, or a
-	 * name the theme does not have: the Variant below.
+	 * name the theme does not have: the style the theme has for the Variant below (Button.Primary, Button.Ghost...), or else
+	 * the Variant's built-in look.
 	 * The names offered here, and what the designer draws, come from Project Settings > Prism UI > Default Theme.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism", meta = (EditCondition = "PrismStyle == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetButtonStyleOptions"))
@@ -201,7 +202,7 @@ protected:
 	TObjectPtr<UPrismLoadingFill> LoadingFill;
 
 private:
-	/** The style in use: the button's own asset, or the one the theme has for the Variant Name. Null: the Variant. */
+	/** The style in use: the button's own asset, or the one the theme has for the Variant Name or the Variant. Null: the Variant's built-in look. */
 	const UPrismButtonStyle* GetActiveStyle() const;
 
 	/** The look the background shows: the style's, or the Variant's built-in one. */

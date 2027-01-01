@@ -20,6 +20,8 @@ struct FPrismPickerItem
 	FName Token;
 	FText Heading;
 	FPrismTokenPreview Preview;
+	/** A few words at the end of the line, which also stand in for a value that is not there. */
+	FText Note;
 	/** The group's largest number, which fills the bar. */
 	float BarScale = 0.f;
 
@@ -36,6 +38,9 @@ namespace PrismTokenPicker
 	TArray<FPrismPickerItemPtr> MakeItems(const FPrismTokenKind& Kind, const UPrismTheme& Theme, const FString& Search);
 	/** The same of these tokens alone. */
 	TArray<FPrismPickerItemPtr> MakeItems(const FPrismTokenKind& Kind, const UPrismTheme& Theme, const FString& Search, const TArray<FName>& Tokens);
+
+	/** The token one before or after another, over headings. None: the first or the last. Null past the end. */
+	FPrismPickerItemPtr FindNext(const TArray<FPrismPickerItemPtr>& Items, const FPrismPickerItemPtr& From, int32 Direction);
 
 	/** A token's name and value, or a group's heading. */
 	TSharedRef<SWidget> MakeLine(const FPrismPickerItem& Item);

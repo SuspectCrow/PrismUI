@@ -66,6 +66,8 @@ namespace PrismThemeTokens
 	EPrismTokenSource GetSource(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token);
 	/** The parents have it too: without its own the theme would still know the token. */
 	bool HasParentValue(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token);
+	/** The nearest parent that has it, with a value or an alias. Null when none does. */
+	const UPrismTheme* FindParentWith(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token);
 	/** The value of the nearest theme that has one, not through aliases. Null when that one has an alias or none has the token. */
 	const void* FindValue(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token);
 
@@ -74,14 +76,18 @@ namespace PrismThemeTokens
 
 	/** Empty when a token can have this name, else why not. Themes: where it must not exist yet. */
 	FText FindNameProblem(const FPrismTokenTable& Table, TConstArrayView<const UPrismTheme*> Themes, const FString& Name);
+	/** The same for a token that may take the place of a parent's: only a name the theme itself has is taken. */
+	FText FindOwnNameProblem(const FPrismTokenTable& Table, const UPrismTheme& Theme, const FString& Name);
 
 	/** Writes the theme's own value, in the place of an alias. Null: the kind's usual first value. */
 	void SetValue(const FPrismTokenTable& Table, UPrismTheme& Theme, FName Token, const void* Value, EPropertyChangeType::Type Change = EPropertyChangeType::ValueSet);
 	/** Whether a property of the theme is the map of a kind's values or aliases. */
 	bool IsTokenMap(const FProperty& Property);
 
-	/** One undo step. Value: what the token starts with when it is no alias and holds no asset. */
+	/** One undo step. Value: what the token starts with when it is no alias and holds no asset. Nothing for an alias that would lead back to itself. */
 	void Create(const FPrismNewToken& New, const void* Value = nullptr);
+	/** The same, starting with what the theme's parents give it: what an alias of theirs leads to, not the alias. */
+	void CreateOverParent(const FPrismNewToken& New);
 	/** False, and nothing written, for an alias that would lead back to itself. */
 	bool SetAlias(const FPrismTokenTable& Table, UPrismTheme& Theme, FName Token, FName Target);
 	/**

@@ -12,7 +12,7 @@ The design of an item that is carried out of a Prism Tile View, and of the place
 - `Allowed: PrismShapeAppearance`: Drawn over the place the item can be put in.
 - `Refused: PrismShapeAppearance`: Drawn over a place the game refuses.
 - `TooltipStyle: PrismTooltipStyle`: The design of the tooltip that says why a place is refused. Empty: the built-in Prism Tooltip.
-- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the built-in design.
+- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the theme's Tooltip.Default, or else the built-in design.
 - `PickUpSound: Name = Sound.Toggle`: An item is picked up. None is silent, as for each of these.
 - `DropSound: Name = Sound.Click`: It is put down. A sound the game plays in On Item Dropped is heard in its place.
 - `RefuseSound: Name = Sound.Error`: The player tries to put it in a refused place.

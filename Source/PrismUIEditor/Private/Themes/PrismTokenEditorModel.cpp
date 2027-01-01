@@ -294,7 +294,7 @@ void FPrismTokenEditorModel::HandleValuesChanged()
 
 void FPrismTokenEditorModel::CreateToken(const FPrismNewToken& New)
 {
-	PrismThemeTokens::Create(New);
+	PrismThemeTokens::CreateOverParent(New);
 	NewToken = New.Name;
 	Words.Reset();
 	Group.Reset();

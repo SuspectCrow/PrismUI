@@ -91,7 +91,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Prism UI|Section")
 	FPrismSectionExpandedEvent OnExpandedChanged;
 
-	/** Uses a style asset for the section's design. Null returns to the Look below. */
+	/** Uses a style asset for the section's design. Null returns to the Style Name, else the theme's default style, else the Look below. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Section")
 	void SetStyle(UPrismSectionStyle* InStyle);
 
@@ -192,7 +192,8 @@ protected:
 
 	/**
 	 * A style the theme has by this name (its Styles list), so another theme can give the section another design. None, or a
-	 * name the theme does not have: the Look below. Not used while a Style is set.
+	 * name the theme does not have: the theme's Section.Default while the Look below is unchanged, or else the Look. Not used
+	 * while a Style is set.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetSectionStyleOptions"))
 	FName StyleName;

@@ -36,11 +36,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Prism UI|Selection")
 	FText GetLabelText() const { return LabelText; }
 
-	/** Uses a style asset for the control's design. Null returns to the Style Name, or else the built-in design. */
+	/** Uses a style asset for the control's design. Null returns to the Style Name, else the theme's default style, else the built-in design. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Selection")
 	void SetPrismStyle(UPrismToggleStyle* InStyle);
 
-	/** Uses a style the theme has by this name. None returns to the built-in design. */
+	/** Uses a style the theme has by this name. None returns to the theme's default style, or else the built-in design. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Selection")
 	void SetStyleName(UPARAM(meta = (GetOptions = "PrismUI.PrismThemeLibrary.GetToggleStyleOptions")) FName InName);
 
@@ -64,7 +64,9 @@ protected:
 
 	/**
 	 * A design the theme has by this name (its Styles list), so another theme can give the control another shape. None, or
-	 * a name the theme does not have: the built-in design.
+	 * a name the theme does not have: the theme's default style (CheckBox.Default, Switch.Default or RadioButton.Default),
+	 * or else the built-in design. In a Blueprint with its own layout the default only reaches an Indicator without a style
+	 * or a look of its own.
 	 * The names offered here, and what the designer draws, come from Project Settings > Prism UI > Default Theme.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism", meta = (EditCondition = "PrismStyle == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetToggleStyleOptions"))
@@ -74,7 +76,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism")
 	FText LabelText;
 
-	/** Text style of the label. A Prism Style brings its own. */
+	/** Text style of the label. A Prism Style brings its own. One changed here stays when the theme's default style is used. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism", meta = (GetOptions = "PrismUI.PrismThemeLibrary.GetTypographyTokenOptions"))
 	FName LabelTypography = TEXT("Body.Medium");
 
@@ -88,16 +90,26 @@ protected:
 	EPrismIndicatorKind IndicatorKind = EPrismIndicatorKind::Check;
 
 private:
-	/** The style in use: the control's own asset, or the one the theme has for the Style Name. Null: the built-in design. */
+	/** The style in use: the control's own asset, or the one the theme has for it. Null: the built-in design. */
 	const UPrismToggleStyle* GetActiveStyle() const;
+
+	/** The same for the label, the space beside it and the sounds, which the theme's default style leaves to a Blueprint. */
+	const UPrismToggleStyle* GetLabelStyle() const;
+
+	/** Whether the theme's default style may be used: not over what a Blueprint gave its indicator. */
+	bool TakesDefaultStyle() const;
+	/** The indicator has a toggle style that is not from here. */
+	bool HasBlueprintStyle() const;
 	void ApplyLabelColor();
 
-	/** The theme's style for the Style Name. */
+	/** The theme's style for the Style Name, or its default one. */
 	UPROPERTY(Transient)
 	FPrismNamedStyle NamedStyle;
 
 	/** The indicator has its style from here, and not from a Blueprint. */
 	bool bGaveStyle = false;
+	/** That style. A Blueprint can give its indicator another one while the screen runs, which the theme's default leaves alone. */
+	TWeakObjectPtr<const UPrismToggleStyle> GivenStyle;
 	bool bLabelShownDisabled = false;
 	/** The label has its colour from here, and not from its text style or a Blueprint. */
 	bool bGaveLabelColor = false;

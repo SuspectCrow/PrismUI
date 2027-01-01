@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "PrismUIModule.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Widgets/PrismMenuRow.h"
 #include "Widgets/PrismNativeTree.h"
 #include "Widgets/PrismShape.h"
@@ -217,7 +218,15 @@ void UPrismMenu::BuildRows()
 	{
 		return;
 	}
-	NamedStyle.Resolve(*this, Style || ParentMenu.IsValid() ? NAME_None : StyleName, *UPrismMenuStyle::StaticClass());
+	// A submenu has the look of the menu it belongs to.
+	if (ParentMenu.IsValid())
+	{
+		NamedStyle.Reset();
+	}
+	else
+	{
+		NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismMenuStyle::StaticClass()));
+	}
 	const FPrismMenuLook& Look = GetEffectiveLook();
 	const UPrismTheme* Theme = FPrismThemeRegistry::ResolveTheme(this);
 

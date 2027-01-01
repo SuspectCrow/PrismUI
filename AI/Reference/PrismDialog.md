@@ -7,7 +7,7 @@ A dialog: a title, a body in rich text (theme tags work) and a row of buttons ov
 ## Settings
 
 - `Style: PrismDialogStyle`: The dialog's design as an asset. When set, it replaces the Look below.
-- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the dialog another design. None, or a name the theme does not have: the Look below. Not used while a Style is set.
+- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the dialog another design. None, or a name the theme does not have: the theme's Dialog.Default while the Look below is unchanged, or else the Look. Not used while a Style is set.
 - `Look: PrismDialogLook {if Style == nullptr}`
 
 ## Widgets a Blueprint of it can have, by name
@@ -32,6 +32,6 @@ A dialog: a title, a body in rich text (theme tags work) and a row of buttons ov
 - `IsClosing() -> bool`: True from the moment a dialog on the viewport closes until its fade out ends and it is removed.
 - `IsResultChosen() -> bool`: True once a button was chosen: the dialog is closing or closed.
 - `SetContent(InTitle: Text, InBody: Text, InButtons: Array<PrismDialogButton>)`: Sets what the dialog says and offers. The buttons are made anew.
-- `SetStyle(InStyle: PrismDialogStyle)`: Uses a style asset for the dialog's design. Null returns to the Look below.
+- `SetStyle(InStyle: PrismDialogStyle)`: Uses a style asset for the dialog's design. Null returns to the Style Name, else the theme's default style, else the Look below.
 - `SetStyleName(InName: Name)`: Uses a style the theme has by this name. None returns to the Look.
 - `GetBody() -> Text`, `GetButtons() -> Array<PrismDialogButton>`, `GetTitle() -> Text`, `SetLook(InLook: PrismDialogLook)`

@@ -24,8 +24,8 @@ public:
 	 *
 	 * @param Items         Its lines, in order, from the Make Prism Menu nodes.
 	 * @param ForWidget     What the menu is for: it opens over this widget, in its theme. Empty opens it at the pointer.
-	 * @param Style         The menu's design. Empty uses the style name, or the built-in design.
-	 * @param StyleName     A style the theme has by this name, such as Menu.Default.
+	 * @param Style         The menu's design. Empty uses the style name.
+	 * @param StyleName     A style the theme has by this name. None uses the theme's Menu.Default, or the built-in design.
 	 * @param OwningPlayer  The player whose input it takes. Empty uses the widget's player, or the first local one.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Menu", meta = (BlueprintInternalUseOnly = "true", WorldContext = "WorldContextObject",

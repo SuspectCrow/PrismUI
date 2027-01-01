@@ -24,6 +24,7 @@
 #include "Styles/PrismStyleAsset.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Themes/PrismThemeStatusBar.h"
+#include "Themes/PrismThemeTokens.h"
 #include "Themes/PrismTokenEditorModel.h"
 #include "Themes/SPrismCreateToken.h"
 #include "Themes/SPrismTokenCell.h"
@@ -352,6 +353,77 @@ bool FPrismCreateTokenClickTest::RunTest(const FString& Parameters)
 		FSlateApplication::Get().DismissAllMenus();
 	}
 	GConfig->RemoveKey(TEXT("PrismUI.TokenEditorColumns"), *Theme->GetPathName(), GEditorPerProjectIni);
+	Theme->GetPackage()->SetDirtyFlag(false);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismSuggestionClickTest, "PrismUI.TokenEditor.SuggestionClicks",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter | EAutomationTestFlags::NonNullRHI)
+
+bool FPrismSuggestionClickTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismListClickTestsPrivate;
+	const TStrongObjectPtr<UPrismTheme> Parent(MakeTheme(TEXT("SuggestionParent")));
+	const TStrongObjectPtr<UPrismTheme> Theme(MakeTheme(TEXT("SuggestionClicks")));
+	Parent->Colors.Add(TEXT("Zed.First"), FLinearColor::Red);
+	Parent->Colors.Add(TEXT("Zed.Second"), FLinearColor::Green);
+	Theme->Parent = Parent.Get();
+	bool bCanceled = false;
+	FPrismNewToken Made;
+	const TSharedRef<SPrismCreateToken> Form = SNew(SPrismCreateToken)
+		.Targets({ Theme.Get() })
+		.Target(Theme.Get())
+		.OnCreate_Lambda([&Made](const FPrismNewToken& New) { Made = New; })
+		.OnCancel_Lambda([&bCanceled]() { bCanceled = true; });
+	const FShown Shown(Form);
+	FSlateApplication& App = FSlateApplication::Get();
+	const auto Press = [&App](const FKey& Key)
+	{
+		App.ProcessKeyDownEvent(FKeyEvent(Key, FModifierKeysState(), 0, false, 0, 0));
+		App.ProcessKeyUpEvent(FKeyEvent(Key, FModifierKeysState(), 0, false, 0, 0));
+		App.Tick();
+	};
+	const auto IsListOpen = []() { return FindText(TEXT("Zed.First"), nullptr).IsValid(); };
+	const auto WaitForList = []() { return WaitForText(TEXT("Zed.First")).IsValid(); };
+
+	// With the keys: Down opens the list with what is typed, and its search has the focus.
+	Form->SetName(TEXT("Zed"));
+	App.SetKeyboardFocus(Form->GetNameBox());
+	Press(EKeys::Down);
+	if (!TestTrue(TEXT("Down in the name opens the list"), WaitForList()))
+	{
+		return false;
+	}
+	TestFalse(TEXT("...with what matches the name"), FindText(TEXT("Primary"), nullptr).IsValid());
+	TestTrue(TEXT("...and where each is from"), FindText(TEXT("Inherited from SuggestionParent"), nullptr).IsValid());
+	Press(EKeys::Escape);
+	TestTrue(TEXT("Escape closes the list and not the form"), !IsListOpen() && !bCanceled);
+	TestTrue(TEXT("...and the name has the focus"), Form->GetNameBox()->HasFocusedDescendants() || Form->GetNameBox()->HasKeyboardFocus());
+	Press(EKeys::Down);
+	WaitForList();
+	Press(EKeys::Down);
+	Press(EKeys::Enter);
+	TestFalse(TEXT("Enter closes it"), IsListOpen());
+	Press(EKeys::Enter);
+	TestEqual(TEXT("...with the second name, which another Enter makes"), Made.Name, FName(TEXT("Zed.Second")));
+
+	// With the mouse.
+	const TSharedPtr<SComboButton> Button = Form->GetSuggestionButton();
+	if (TestTrue(TEXT("The list's button is there"), Button.IsValid()) && TestTrue(TEXT("The pointer gets to it"), Click(Button.ToSharedRef())))
+	{
+		TestTrue(TEXT("It opens the list"), Button->IsOpen());
+		Press(EKeys::Escape);
+		TestFalse(TEXT("Escape closes this one too"), Button->IsOpen());
+	}
+	Form->SetName(TEXT("Zed"));
+	Press(EKeys::Down);
+	const TSharedPtr<SWidget> Row = WaitForText(TEXT("Zed.First"));
+	if (TestTrue(TEXT("The name is listed"), Row.IsValid()) && TestTrue(TEXT("The pointer gets to it"), Click(Row.ToSharedRef())))
+	{
+		Form->Create();
+		TestEqual(TEXT("A click takes it"), Made.Name, FName(TEXT("Zed.First")));
+	}
+	Parent->GetPackage()->SetDirtyFlag(false);
 	Theme->GetPackage()->SetDirtyFlag(false);
 	return true;
 }

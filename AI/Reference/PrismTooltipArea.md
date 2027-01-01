@@ -9,7 +9,7 @@ Gives the widget inside it a tooltip. The tooltip appears after a delay when the
 - `Content: PrismTooltipContent`
 - `TooltipClass: Class<PrismTooltipWidget>`: A tooltip with a layout of its own. Empty uses the built-in Prism Tooltip.
 - `Style: PrismTooltipStyle`: The tooltip's design: colours, texts, sizes, an arrow.
-- `StyleName: Name {if Style == nullptr}`: A design the theme has by this name (its Styles list). None, or a name the theme does not have: the built-in design.
+- `StyleName: Name {if Style == nullptr}`: A design the theme has by this name (its Styles list). None, or a name the theme does not have: the theme's Tooltip.Default, or else the built-in design. A Tooltip Class keeps its own design.
 - `Placement: EPrismTooltipPlacement(Top|Bottom|Left|Right|Cursor) = Top`: The side of the content the tooltip appears on, or Cursor to follow the pointer.
 - `Alignment: EPrismTooltipAlignment(Start|Center|End) = Center {if Placement != EPrismTooltipPlacement::Cursor}`: Whether the tooltip starts where the content starts, is centred on it, or ends where it ends.
 - `Offset: float = 8 [0..]`: Space between the content (or the pointer) and the tooltip.

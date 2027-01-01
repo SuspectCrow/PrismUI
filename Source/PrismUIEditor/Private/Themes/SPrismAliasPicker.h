@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Tokens/SPrismTokenPicker.h"
+#include "Themes/SPrismNamePicker.h"
 
 class UPrismTheme;
 struct FPrismTokenTable;
@@ -10,7 +10,7 @@ struct FPrismTokenTable;
 class SPrismAliasPicker : public SCompoundWidget
 {
 public:
-	DECLARE_DELEGATE_OneParam(FOnChosen, FName);
+	using FOnChosen = SPrismNamePicker::FOnChosen;
 
 	SLATE_BEGIN_ARGS(SPrismAliasPicker) {}
 		SLATE_EVENT(FOnChosen, OnChosen)
@@ -21,19 +21,9 @@ public:
 	/** Token: the one that gets the alias, None for one that is not there yet. What leads to it is not offered. */
 	void Construct(const FArguments& InArgs, const FPrismTokenTable& InTable, const UPrismTheme& InTheme, FName InToken);
 
-	TSharedRef<SWidget> GetSearchBox() const;
-	const TArray<FPrismPickerItemPtr>& GetItems() const { return Items; }
+	TSharedRef<SWidget> GetSearchBox() const { return Names->GetSearchBox(); }
+	const TArray<FPrismPickerItemPtr>& GetItems() const { return Names->GetItems(); }
 
 private:
-	void Refresh(const FString& Search);
-	void Choose(FPrismPickerItemPtr Item);
-
-	const FPrismTokenTable* Table = nullptr;
-	TWeakObjectPtr<const UPrismTheme> Theme;
-	/** What can be chosen. */
-	TArray<FName> Tokens;
-	FOnChosen OnChosen;
-	TArray<FPrismPickerItemPtr> Items;
-	TSharedPtr<SListView<FPrismPickerItemPtr>> List;
-	TSharedPtr<SSearchBox> SearchBox;
+	TSharedPtr<SPrismNamePicker> Names;
 };

@@ -13,6 +13,7 @@
 #include "Styles/PrismSectionStyle.h"
 #include "Styles/PrismSelectStyle.h"
 #include "Styles/PrismStyleAsset.h"
+#include "Tests/PrismStyleTestCommon.h"
 #include "Tests/PrismTestCommon.h"
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"
@@ -26,72 +27,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-namespace PrismNamedStyleTestsPrivate
-{
-	UWorld* FindAnyWorld()
-	{
-		for (const FWorldContext& Context : GEngine->GetWorldContexts())
-		{
-			if (Context.World())
-			{
-				return Context.World();
-			}
-		}
-		return nullptr;
-	}
-
-	struct FScopedDefaultTheme
-	{
-		explicit FScopedDefaultTheme(UPrismTheme* Theme)
-			: Before(GetDefault<UPrismUISettings>()->DefaultTheme)
-		{
-			Set(Theme);
-		}
-		~FScopedDefaultTheme()
-		{
-			GetMutableDefault<UPrismUISettings>()->DefaultTheme = Before;
-			FPrismThemeRegistry::BroadcastThemeChanged();
-		}
-		void Set(UPrismTheme* Theme)
-		{
-			GetMutableDefault<UPrismUISettings>()->DefaultTheme = Theme;
-			FPrismThemeRegistry::BroadcastThemeChanged();
-		}
-		TSoftObjectPtr<UPrismTheme> Before;
-	};
-
-	UPrismTheme* MakeTheme(UPrismTheme* Parent)
-	{
-		UPrismTheme* Theme = NewObject<UPrismTheme>(GetTransientPackage());
-		Theme->Parent = Parent;
-		return Theme;
-	}
-
-	/** A button style told apart by its corner radius. */
-	UPrismButtonStyle* MakeButtonStyle(float Radius)
-	{
-		UPrismButtonStyle* Style = NewObject<UPrismButtonStyle>(GetTransientPackage());
-		Style->Look.Normal.Shape.CornerRadius = FPrismCornerRadius(Radius);
-		Style->MinHeight = FPrismScalar(70.f);
-		Style->LabelTypography = TEXT("Heading.Small");
-		return Style;
-	}
-
-	float GetRadius(const UPrismButton& Button)
-	{
-		return Button.GetBackground()->GetEffectiveLook().Normal.Shape.CornerRadius.Resolve(FPrismThemeRegistry::ResolveTheme(&Button)).X;
-	}
-
-	float GetMinHeight(const UPrismButton& Button)
-	{
-		return Button.GetBackground()->GetSizeConstraints().MinHeight;
-	}
-}
-
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismNamedStyleButtonTest, "PrismUI.Theme.NamedStyleButton", PrismTests::Flags)
 bool FPrismNamedStyleButtonTest::RunTest(const FString& Parameters)
 {
-	using namespace PrismNamedStyleTestsPrivate;
+	using namespace PrismStyleTests;
 	UWorld* World = FindAnyWorld();
 	if (!TestNotNull(TEXT("A world to create widgets in"), World))
 	{
@@ -224,7 +163,7 @@ bool FPrismDefaultStylesTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismNamedStyleWidgetsTest, "PrismUI.Theme.NamedStyleWidgets", PrismTests::Flags)
 bool FPrismNamedStyleWidgetsTest::RunTest(const FString& Parameters)
 {
-	using namespace PrismNamedStyleTestsPrivate;
+	using namespace PrismStyleTests;
 	UWorld* World = FindAnyWorld();
 	if (!TestNotNull(TEXT("A world to create widgets in"), World))
 	{

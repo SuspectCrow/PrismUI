@@ -16,6 +16,7 @@
 #include "Input/UIActionBinding.h"
 #include "Input/UIActionBindingHandle.h"
 #include "PrismUIModule.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Widgets/CommonActivatableWidgetContainer.h"
 #include "Widgets/PrismButton.h"
 #include "Widgets/PrismNativeTree.h"
@@ -266,7 +267,7 @@ const FPrismDialogLook& UPrismDialog::GetEffectiveLook() const
 
 void UPrismDialog::ApplyLook()
 {
-	NamedStyle.Resolve(*this, Style ? NAME_None : StyleName, *UPrismDialogStyle::StaticClass());
+	NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismDialogStyle::StaticClass()), FPrismNamedStyle::IsUntouched(Look, GetDefault<UPrismDialog>()->Look));
 	const FPrismDialogLook& Effective = GetEffectiveLook();
 	// The parts known by name, whether the class built them or a Blueprint did, as a Prism Button drives its own.
 	if (Backdrop)

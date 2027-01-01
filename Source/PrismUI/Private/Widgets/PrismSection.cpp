@@ -10,6 +10,7 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "PrismUIModule.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Widgets/PrismIndicator.h"
 #include "Widgets/PrismNativeTree.h"
 #include "Widgets/PrismReveal.h"
@@ -291,7 +292,7 @@ void UPrismSection::ApplyExpanded(bool bAnimate)
 
 void UPrismSection::ApplyLook()
 {
-	NamedStyle.Resolve(*this, Style ? NAME_None : StyleName, *UPrismSectionStyle::StaticClass());
+	NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismSectionStyle::StaticClass()), FPrismNamedStyle::IsUntouched(Look, GetDefault<UPrismSection>()->Look));
 	const FPrismSectionLook& Effective = GetEffectiveLook();
 	if (Background)
 	{

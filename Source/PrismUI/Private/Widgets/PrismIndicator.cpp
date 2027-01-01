@@ -44,6 +44,14 @@ const FPrismInteractiveLook& UPrismIndicator::GetEffectiveLook() const
 	return ToggleStyle ? ToggleStyle->Look : Super::GetEffectiveLook();
 }
 
+bool UPrismIndicator::HasOwnLook() const
+{
+	const FVector2D FixedSize = PrismBuiltInStyles::GetIndicatorSize(Kind);
+	const bool bBuiltInSize = Size.bOverrideWidth && Size.bOverrideHeight
+		&& FMath::IsNearlyEqual(Size.Width, static_cast<float>(FixedSize.X)) && FMath::IsNearlyEqual(Size.Height, static_cast<float>(FixedSize.Y));
+	return Style || !bBuiltInSize || !FPrismInteractiveLook::StaticStruct()->CompareScriptStruct(&Look, &PrismBuiltInStyles::GetIndicatorLook(Kind), PPF_None);
+}
+
 void UPrismIndicator::SetToggleStyle(UPrismToggleStyle* InStyle)
 {
 	if (ToggleStyle != InStyle)

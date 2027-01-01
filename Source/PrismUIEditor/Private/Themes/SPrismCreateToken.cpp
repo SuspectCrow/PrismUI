@@ -9,7 +9,9 @@
 #include "Themes/PrismThemeFamily.h"
 #include "Themes/PrismThemeTokens.h"
 #include "Themes/PrismTokenAssetBox.h"
+#include "Themes/PrismTokenSuggestions.h"
 #include "Themes/SPrismAliasPicker.h"
+#include "Themes/SPrismNamePicker.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SComboButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
@@ -25,6 +27,7 @@ namespace PrismCreateTokenPrivate
 	constexpr float LabelWidth = 70.f;
 	constexpr float Margin = 10.f;
 	constexpr float RowGap = 4.f;
+	constexpr float SuggestionsWidth = 460.f;
 	/** A menu of the form closes alone: the form can be in a menu itself, the token picker's. */
 	constexpr bool bCloseSelfOnly = true;
 
@@ -54,6 +57,7 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 {
 	using namespace PrismCreateTokenPrivate;
 	Table = InArgs._Table;
+	bFixedTable = InArgs._bFixedTable;
 	Name = InArgs._Name;
 	OnCreate = InArgs._OnCreate;
 	OnCancel = InArgs._OnCancel;
@@ -73,7 +77,7 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 	{
 		Rows->AddSlot().AutoHeight().Padding(0.f, RowGap)[SNew(SBox).Visibility(MoveTemp(Visibility))[MakeRow(Label, Value)]];
 	};
-	if (!InArgs._bFixedTable)
+	if (!bFixedTable)
 	{
 		Add(LOCTEXT("KindRow", "Kind"), SNew(SComboButton)
 			.ToolTipText(LOCTEXT("KindTip", "What the token holds. An alias takes its value from another token."))
@@ -87,19 +91,7 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 				}))
 			]);
 	}
-	Add(LOCTEXT("NameRow", "Name"), SAssignNew(NameBox, SEditableTextBox)
-		.Text(FText::FromString(Name))
-		.Font(IDetailLayoutBuilder::GetDetailFont())
-		.HintText(LOCTEXT("NameHint", "Primary.Hover"))
-		.ToolTipText(LOCTEXT("NameTip", "The part before the first dot is the group it is listed in"))
-		.OnTextChanged_Lambda([this](const FText& Text) { Name = Text.ToString(); })
-		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type Type)
-		{
-			if (Type == ETextCommit::OnEnter)
-			{
-				Create();
-			}
-		}));
+	Add(LOCTEXT("NameRow", "Name"), MakeNameRow());
 	Add(LOCTEXT("AliasRow", "Follows"), SAssignNew(AliasButton, SComboButton)
 		.ToolTipText(LOCTEXT("FollowsTip", "The token the alias takes its value from"))
 		.OnGetMenuContent_Lambda([this]() -> TSharedRef<SWidget>
@@ -109,7 +101,7 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 			{
 				return SNullWidget::NullWidget;
 			}
-			return SNew(SPrismAliasPicker, PrismThemeTokens::GetTables()[Table], *Theme, NAME_None)
+			return SNew(SPrismAliasPicker, PrismThemeTokens::GetTables()[Table], *Theme, GetToken())
 				.OnChosen_Lambda([this](FName Chosen)
 				{
 					AliasOf = Chosen;
@@ -141,10 +133,14 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 		.Padding(0.f, 0.f, RowGap, 0.f)
 		[
 			SNew(STextBlock)
-			.Text(this, &SPrismCreateToken::GetProblem)
+			.Text_Lambda([this]()
+			{
+				const FText Problem = GetProblem();
+				return Problem.IsEmpty() ? GetNote() : Problem;
+			})
 			.Font(IDetailLayoutBuilder::GetDetailFont())
 			.AutoWrapText(true)
-			.ColorAndOpacity(PrismEditorStyle::AmberText)
+			.ColorAndOpacity_Lambda([this]() { return GetProblem().IsEmpty() ? FSlateColor::UseSubduedForeground() : FSlateColor(PrismEditorStyle::AmberText); })
 		]
 		+ SHorizontalBox::Slot()
 		.AutoWidth()
@@ -178,6 +174,120 @@ void SPrismCreateToken::Construct(const FArguments& InArgs)
 	ChildSlot[SNew(SBox).MinDesiredWidth(Width).Padding(Margin)[Rows]];
 }
 
+TSharedRef<SWidget> SPrismCreateToken::MakeNameRow()
+{
+	SAssignNew(NameBox, SEditableTextBox)
+		.Text(FText::FromString(Name))
+		.Font(IDetailLayoutBuilder::GetDetailFont())
+		.HintText(LOCTEXT("NameHint", "Primary.Hover"))
+		.ToolTipText(LOCTEXT("NameTip", "The part before the first dot is the group it is listed in"))
+		.OnTextChanged_Lambda([this](const FText& Text)
+		{
+			Name = Text.ToString();
+			FillAsset();
+		})
+		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type Type)
+		{
+			if (Type == ETextCommit::OnEnter)
+			{
+				Create();
+			}
+		})
+		.OnKeyDownHandler_Lambda([this](const FGeometry&, const FKeyEvent& Event)
+		{
+			return bFixedTable || Event.GetKey() != EKeys::Down ? FReply::Unhandled() : OpenSuggestions(Name.TrimStartAndEnd());
+		});
+	if (bFixedTable)
+	{
+		return NameBox.ToSharedRef();
+	}
+	SAssignNew(SuggestionButton, SComboButton)
+		.ToolTipText(LOCTEXT("SuggestionsTip", "The names other themes and Prism's widgets know, which Add To has no value of its own for. The Down key in the name opens the list with what is typed."))
+		.OnGetMenuContent(this, &SPrismCreateToken::MakeSuggestions)
+		.OnMenuOpenChanged_Lambda([this](bool bOpen)
+		{
+			if (!bOpen)
+			{
+				SuggestionSearch.Reset();
+			}
+		});
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot()
+		.FillWidth(1.f)
+		[
+			NameBox.ToSharedRef()
+		]
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.Padding(PrismCreateTokenPrivate::RowGap, 0.f, 0.f, 0.f)
+		[
+			SuggestionButton.ToSharedRef()
+		];
+}
+
+FReply SPrismCreateToken::OpenSuggestions(const FString& Search)
+{
+	SuggestionSearch = Search;
+	SuggestionButton->SetIsOpen(true);
+	// The button gives its menu the focus only when it is clicked.
+	const TSharedPtr<SWidget> Focused = SuggestionSearchBox.Pin();
+	return Focused.IsValid() ? FReply::Handled().SetUserFocus(Focused.ToSharedRef(), EFocusCause::SetDirectly) : FReply::Handled();
+}
+
+TSharedRef<SWidget> SPrismCreateToken::MakeSuggestions()
+{
+	const UPrismTheme* Theme = Target.Get();
+	if (!Theme)
+	{
+		return SNullWidget::NullWidget;
+	}
+	const auto Close = [this]()
+	{
+		SuggestionButton->SetIsOpen(false);
+		FSlateApplication::Get().SetKeyboardFocus(NameBox);
+	};
+	const TSharedRef<SPrismNamePicker> Names = SNew(SPrismNamePicker, PrismThemeTokens::GetTables()[Table], *Theme)
+		.Tokens(GetSuggestions())
+		.Search(SuggestionSearch)
+		.GetNote_Lambda([this](FName Token)
+		{
+			const UPrismTheme* Now = Target.Get();
+			return Now ? PrismTokenSuggestions::GetStatus(PrismThemeTokens::GetTables()[Table], *Now, Token) : FText::GetEmpty();
+		})
+		.OnChosen_Lambda([this, Close](FName Chosen)
+		{
+			SetName(Chosen.ToString());
+			Close();
+		})
+		.OnCancel_Lambda(Close);
+	SuggestionSearchBox = Names->GetSearchBox();
+	SuggestionButton->SetMenuContentWidgetToFocus(SuggestionSearchBox);
+	return SNew(SBox).WidthOverride(PrismCreateTokenPrivate::SuggestionsWidth)[Names];
+}
+
+TArray<FName> SPrismCreateToken::GetSuggestions() const
+{
+	const UPrismTheme* Theme = Target.Get();
+	if (bFixedTable || !Theme)
+	{
+		return {};
+	}
+	TArray<const UPrismTheme*> Others;
+	for (const TWeakObjectPtr<UPrismTheme>& Other : Themes)
+	{
+		if (Other.IsValid())
+		{
+			Others.Add(Other.Get());
+		}
+	}
+	return PrismTokenSuggestions::GetNames(PrismThemeTokens::GetTables()[Table], *Theme, Others);
+}
+
+FName SPrismCreateToken::GetToken() const
+{
+	return FName(*Name.TrimStartAndEnd());
+}
+
 FReply SPrismCreateToken::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& KeyEvent)
 {
 	if (KeyEvent.GetKey() == EKeys::Escape && OnCancel.IsBound())
@@ -197,6 +307,7 @@ void SPrismCreateToken::SetName(const FString& InName)
 {
 	Name = InName;
 	NameBox->SetText(FText::FromString(InName));
+	FillAsset();
 }
 
 void SPrismCreateToken::SetKind(int32 InTable, bool bInAlias)
@@ -211,11 +322,40 @@ void SPrismCreateToken::SetKind(int32 InTable, bool bInAlias)
 	}
 }
 
+void SPrismCreateToken::SetTarget(UPrismTheme* InTarget)
+{
+	Target = InTarget;
+}
+
 void SPrismCreateToken::FillAsset()
 {
 	const FPrismTokenTable& Kind = PrismThemeTokens::GetTables()[Table];
-	AssetSlot->SetContent(!Kind.AssetClass ? SNullWidget::NullWidget : PrismTokenAssetBox::Make(Kind,
-		TAttribute<FString>::CreateLambda([this]() { return Asset.ToString(); }), [this](const FSoftObjectPath& Path) { Asset = Path; }));
+	const UClass* Wanted = bFixedTable ? Kind.AssetClass : PrismTokenSuggestions::GetAssetClass(Kind, GetToken());
+	if (Wanted == AssetClass)
+	{
+		return;
+	}
+	AssetClass = Wanted;
+	const UObject* Picked = Asset.IsSet() ? Asset->TryLoad() : nullptr;
+	if (Picked && Wanted && !Picked->IsA(Wanted))
+	{
+		// The widgets of the new name could not use it.
+		Asset.Reset();
+	}
+	AssetSlot->SetContent(!Wanted ? SNullWidget::NullWidget : PrismTokenAssetBox::Make(Kind,
+		TAttribute<FString>::CreateLambda([this]() { return GetAsset().ToString(); }), [this](const FSoftObjectPath& Path) { Asset = Path; }, Wanted));
+}
+
+FSoftObjectPath SPrismCreateToken::GetAsset() const
+{
+	const FPrismTokenTable& Kind = PrismThemeTokens::GetTables()[Table];
+	const UPrismTheme* Theme = Target.Get();
+	if (Asset.IsSet() || bFixedTable || !Theme || !Kind.AssetClass)
+	{
+		return Asset.Get(FSoftObjectPath());
+	}
+	const void* Inherited = PrismThemeTokens::FindValue(Kind, *Theme, GetToken());
+	return Inherited ? static_cast<const FSoftObjectPtr*>(Inherited)->ToSoftObjectPath() : FSoftObjectPath();
 }
 
 TSharedRef<SWidget> SPrismCreateToken::MakeKindMenu()
@@ -242,7 +382,7 @@ TSharedRef<SWidget> SPrismCreateToken::MakeThemeMenu()
 		if (Theme.IsValid())
 		{
 			Menu.AddMenuEntry(PrismThemeFamily::GetTitle(*Theme), FText::FromString(Theme->GetPathName()), FSlateIcon(),
-				FUIAction(FExecuteAction::CreateSPLambda(this, [this, Theme]() { Target = Theme; })));
+				FUIAction(FExecuteAction::CreateSPLambda(this, [this, Theme]() { SetTarget(Theme.Get()); })));
 		}
 	}
 	return Menu.MakeWidget();
@@ -254,6 +394,18 @@ FText SPrismCreateToken::GetProblem() const
 	{
 		return LOCTEXT("NoTheme", "There is no theme asset to add it to.");
 	}
+	if (!bFixedTable)
+	{
+		const FPrismTokenTable& Kind = PrismThemeTokens::GetTables()[Table];
+		const FText Problem = PrismThemeTokens::FindOwnNameProblem(Kind, *Target, Name);
+		if (!Problem.IsEmpty() || !bAlias)
+		{
+			return Problem;
+		}
+		return AliasOf.IsNone() ? LOCTEXT("NoAlias", "Pick the token it follows.")
+			: PrismThemeTokens::LeadsTo(Kind, *Target, AliasOf, GetToken()) ? FText::Format(LOCTEXT("AliasLoop", "{0} takes its value from this name. Pick another token."), FText::FromName(AliasOf))
+			: FText::GetEmpty();
+	}
 	TArray<const UPrismTheme*> Taken;
 	for (const TWeakObjectPtr<UPrismTheme>& Theme : Themes)
 	{
@@ -262,8 +414,19 @@ FText SPrismCreateToken::GetProblem() const
 			Taken.Add(Theme.Get());
 		}
 	}
-	const FText Problem = PrismThemeTokens::FindNameProblem(PrismThemeTokens::GetTables()[Table], Taken, Name);
-	return Problem.IsEmpty() && bAlias && AliasOf.IsNone() ? LOCTEXT("NoAlias", "Pick the token it follows.") : Problem;
+	return PrismThemeTokens::FindNameProblem(PrismThemeTokens::GetTables()[Table], Taken, Name);
+}
+
+FText SPrismCreateToken::GetNote() const
+{
+	const UPrismTheme* Theme = Target.Get();
+	const UPrismTheme* Parent = Theme && !bFixedTable ? PrismThemeTokens::FindParentWith(PrismThemeTokens::GetTables()[Table], *Theme, GetToken()) : nullptr;
+	if (!Parent)
+	{
+		return FText::GetEmpty();
+	}
+	return FText::Format(bAlias ? LOCTEXT("OverrideAlias", "{0} has it from {1}. Create gives {0} an alias of its own.")
+		: LOCTEXT("OverrideValue", "{0} has it from {1}. Create gives {0} its own value, which starts as the same."), PrismThemeFamily::GetTitle(*Theme), PrismThemeFamily::GetTitle(*Parent));
 }
 
 void SPrismCreateToken::Create()
@@ -275,9 +438,9 @@ void SPrismCreateToken::Create()
 		FPrismNewToken New;
 		New.Table = Table;
 		New.Theme = Target.Get();
-		New.Name = FName(*Name.TrimStartAndEnd());
+		New.Name = GetToken();
 		New.AliasOf = bAlias ? AliasOf : NAME_None;
-		New.Asset = Asset;
+		New.Asset = GetAsset();
 		OnCreate.ExecuteIfBound(New);
 	}
 }

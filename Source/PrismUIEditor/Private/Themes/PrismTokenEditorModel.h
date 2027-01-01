@@ -71,7 +71,7 @@ public:
 	bool IsClosed(const FString& Name) const { return Closed.Contains(Name); }
 	void ToggleGroup(const FString& Name);
 
-	/** Adds a token to a theme and shows its row. */
+	/** Adds a token to a theme and shows its row. One the parents have starts with their value. */
 	void CreateToken(const FPrismNewToken& New);
 	/** Whether a theme that can be edited here has the token itself. */
 	bool CanDelete(FName Token) const;

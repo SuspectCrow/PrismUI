@@ -278,7 +278,8 @@ protected:
 
 	/**
 	 * A style the theme has by this name (its Styles list), so another theme can give the select another design. None, or a
-	 * name the theme does not have: the Look below. Not used while a Style is set.
+	 * name the theme does not have: the theme's Select.Default while the Look below is unchanged, or else the Look. Not used
+	 * while a Style is set.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetSelectStyleOptions"))
 	FName StyleName;

@@ -14,6 +14,7 @@
 #include "Misc/FeedbackContext.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismStyleAsset.h"
+#include "Styles/PrismToggleStyle.h"
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Validation/PrismTokenCheck.h"
@@ -84,6 +85,27 @@ namespace PrismTokenValidatorTestsPrivate
 	{
 		return FPrismFill(FPrismColor(Token));
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismValidatorDefaultStylesTest, "PrismUI.Validation.DefaultStyles", PrismTokenValidatorTestsPrivate::Flags)
+bool FPrismValidatorDefaultStylesTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismTokenValidatorTestsPrivate;
+	const TStrongObjectPtr<UPrismTheme> Theme(MakeTheme());
+	const TStrongObjectPtr<UPrismToggleStyle> Toggle(NewObject<UPrismToggleStyle>(GetTransientPackage()));
+	const TStrongObjectPtr<UPrismDialogStyle> Dialog(NewObject<UPrismDialogStyle>(GetTransientPackage()));
+	Toggle->ResetToKind(EPrismIndicatorKind::Switch);
+	const FName Switch(TEXT("Switch.Default"));
+	Theme->Styles.Add(Switch, Toggle.Get());
+	Theme->Styles.Add(TEXT("Dialog.Default"), Dialog.Get());
+	// Any other name can hold any style.
+	Theme->Styles.Add(TEXT("Switch.Small"), Dialog.Get());
+	ExpectNone(*this, TEXT("Styles that fit"), CheckTheme(*Theme));
+	Toggle->ResetToKind(EPrismIndicatorKind::Check);
+	ExpectOne(*this, TEXT("A check box's style for every switch"), CheckTheme(*Theme), false, { TEXT("Switch.Default"), TEXT("Kind"), *Toggle->GetName() });
+	Theme->Styles.Add(Switch, Dialog.Get());
+	ExpectOne(*this, TEXT("A dialog's style for every switch"), CheckTheme(*Theme), false, { TEXT("Switch.Default"), TEXT("built-in look") });
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismValidatorThemeTest, "PrismUI.Validation.Theme", PrismTokenValidatorTestsPrivate::Flags)

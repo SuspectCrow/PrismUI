@@ -102,7 +102,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Tile View")
 	void SetDragStyle(UPrismDragStyle* InStyle);
 
-	/** Uses the drag style the theme has by this name. None returns to the built-in design. */
+	/** Uses the drag style the theme has by this name. None returns to the theme's Drag.Default, or else the built-in design. */
 	UFUNCTION(BlueprintCallable, Category = "Prism UI|Tile View")
 	void SetDragStyleName(FName InName);
 
@@ -188,7 +188,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism|Drag and Drop", meta = (EditCondition = "bAllowDragDrop"))
 	TObjectPtr<UPrismDragStyle> DragStyle;
 
-	/** A drag style the theme has by this name. None, or a name the theme does not have: the built-in design. */
+	/** A drag style the theme has by this name. None, or a name the theme does not have: the theme's Drag.Default, or else the built-in design. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Prism|Drag and Drop", meta = (EditCondition = "bAllowDragDrop && DragStyle == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetDragStyleOptions"))
 	FName DragStyleName;
 

@@ -14,7 +14,7 @@ Pages in one place, one in front at a time: news on a main menu, a character or 
 - `AutoAdvance: float [0..]`: Seconds each page stays before the next one comes; after the last comes the first. 0: off. It waits while the pointer is over it, the focus is inside or the screen is not in front, and stops when the player turns a page, until the screen opens again.
 - `EntryClass: Class<UserWidget>`: The widget Set Items makes for each item. It must implement User Object List Entry.
 - `Style: PrismCarouselStyle`: A shared design. When set, it is used instead of the Look below.
-- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the carousel another design. None, or a name the theme does not have: the Look below. Not used while a Style is set.
+- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the carousel another design. None, or a name the theme does not have: the theme's Carousel.Default while the Look below is unchanged, or else the Look. Not used while a Style is set.
 - `Look: PrismCarouselLook {if Style == nullptr}`: This carousel's own design. Used when no Style asset is set.
 - `ThemeOverride: PrismTheme`: A theme for the carousel and everything on its pages. Empty follows the surrounding theme.
 

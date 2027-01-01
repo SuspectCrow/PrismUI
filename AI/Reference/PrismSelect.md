@@ -19,7 +19,7 @@ A dropdown to choose one item, or several, from a list. Items are objects, so an
 - `EntryHeight: float = 36 [16..]`: Height of one row. The dropdown is sized from it, because a list cannot measure rows it has not created.
 - `MaxListHeight: float = 288 [32..]`: The list grows with its items up to this height and scrolls beyond it.
 - `Style: PrismSelectStyle`: A shared design. When set, it is used instead of the Look below.
-- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the select another design. None, or a name the theme does not have: the Look below. Not used while a Style is set.
+- `StyleName: Name {if Style == nullptr}`: A style the theme has by this name (its Styles list), so another theme can give the select another design. None, or a name the theme does not have: the theme's Select.Default while the Look below is unchanged, or else the Look. Not used while a Style is set.
 - `Look: PrismSelectLook {if Style == nullptr}`: This select's own design. Used when no Style asset is set. Rows from an Entry Class keep their own design.
 - `ThemeOverride: PrismTheme`: A theme for the select, its dropdown and its rows. Empty follows the surrounding theme.
 

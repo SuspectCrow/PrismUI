@@ -179,7 +179,8 @@ protected:
 
 	/**
 	 * A style the theme has by this name (its Styles list), so another theme can give the box another design. None, or a name
-	 * the theme does not have: the Look below. Not used while a Style is set.
+	 * the theme does not have: the theme's NumberBox.Default while the Look below is unchanged, or else the Look. Not used
+	 * while a Style is set.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetNumberBoxStyleOptions"))
 	FName StyleName;

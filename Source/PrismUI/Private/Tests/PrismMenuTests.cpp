@@ -5,6 +5,7 @@
 #include "InputCoreTypes.h"
 #include "Styles/PrismMenuStyle.h"
 #include "Tests/PrismMenuTestListener.h"
+#include "Tests/PrismStyleTestCommon.h"
 #include "Tests/PrismTestCommon.h"
 #include "UObject/Package.h"
 #include "UObject/StrongObjectPtr.h"
@@ -169,6 +170,41 @@ bool FPrismMenuKeysTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A key of no row is left to others"), PressKey(*ByKey.Menu, EKeys::W).IsEventHandled());
 	TestTrue(TEXT("The key on a row is taken"), PressKey(*ByKey.Menu, EKeys::X).IsEventHandled());
 	TestEqual(TEXT("...and chooses that row"), ByKey.Listener->Take(), FString(TEXT("Drop, closed")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismMenuDefaultStyleTest, "PrismUI.Menu.DefaultStyle", PrismTests::Flags)
+bool FPrismMenuDefaultStyleTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismMenuTestsPrivate;
+	UWorld* World = FindAnyWorld();
+	if (!TestNotNull(TEXT("A world to create the menu in"), World))
+	{
+		return false;
+	}
+	// The editor's world has no game viewport to put a submenu on, which the engine warns about each time.
+	AddExpectedMessage(TEXT("does not have a World"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 0);
+	constexpr float FromTheme = 611.f;
+	constexpr float FromParent = 722.f;
+	const TStrongObjectPtr<UPrismTheme> Theme(PrismStyleTests::MakeTheme(UPrismTheme::GetBuiltInTheme()));
+	const TStrongObjectPtr<UPrismMenuStyle> Default(NewObject<UPrismMenuStyle>(GetTransientPackage()));
+	const TStrongObjectPtr<UPrismMenuStyle> Own(NewObject<UPrismMenuStyle>(GetTransientPackage()));
+	Default->Look.MinWidth = FromTheme;
+	Own->Look.MinWidth = FromParent;
+	Theme->Styles.Add(TEXT("Menu.Default"), Default.Get());
+	const PrismStyleTests::FScopedDefaultTheme Scope(Theme.Get());
+	for (UPrismMenuStyle* Style : { static_cast<UPrismMenuStyle*>(nullptr), Own.Get() })
+	{
+		FTestMenu Test(World, Style);
+		TestEqual(Style ? TEXT("A style given to the menu") : TEXT("Without one: the theme's"), Test.Menu->GetEffectiveLook().MinWidth, Style ? FromParent : FromTheme);
+		PressKey(*Test.Menu, EKeys::Down);
+		PressKey(*Test.Menu, EKeys::Down);
+		PressKey(*Test.Menu, EKeys::Right);
+		if (TestNotNull(TEXT("The submenu opens"), Test.Menu->GetSubmenu()))
+		{
+			TestEqual(TEXT("...with the look of its menu"), Test.Menu->GetSubmenu()->GetEffectiveLook().MinWidth, Style ? FromParent : FromTheme);
+		}
+	}
 	return true;
 }
 

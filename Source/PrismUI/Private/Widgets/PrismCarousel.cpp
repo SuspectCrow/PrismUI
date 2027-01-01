@@ -6,6 +6,7 @@
 #include "Components/PanelSlot.h"
 #include "Core/PrismFocusVisibility.h"
 #include "PrismUIModule.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Core/PrismSounds.h"
 #include "Input/CommonUIActionRouterBase.h"
 #include "Slate/SPrismCarousel.h"
@@ -425,7 +426,7 @@ void UPrismCarousel::HandleThemeChanged()
 
 void UPrismCarousel::RefreshStyle()
 {
-	NamedStyle.Resolve(*this, Style ? NAME_None : StyleName, *UPrismCarouselStyle::StaticClass());
+	NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismCarouselStyle::StaticClass()), FPrismNamedStyle::IsUntouched(Look, GetDefault<UPrismCarousel>()->Look));
 	RefreshLook(/*bAnimate*/ false);
 }
 

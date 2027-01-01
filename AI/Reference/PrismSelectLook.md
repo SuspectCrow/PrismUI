@@ -25,7 +25,7 @@ The design of a Prism Select: the header (the field that is always visible), the
 - `MarkSpacing: float = 8 [0..]`: Space between a row's text and its check mark, and between the header's text and its arrow.
 - `TooltipClass: Class<PrismTooltipWidget>`: An option's tooltip with a layout of its own. Empty: the built-in Prism Tooltip.
 - `TooltipStyle: PrismTooltipStyle`: The design of an option's tooltip: colours, texts, sizes, an arrow.
-- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the built-in design.
+- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the theme's Tooltip.Default, or else the built-in design.
 - `TooltipAlignment: EPrismTooltipAlignment(Start|Center|End) = Center`: Whether the tooltip starts where the row starts, is centred on it, or ends where it ends.
 - `TooltipPlacement: EPrismTooltipPlacement(Top|Bottom|Left|Right|Cursor) = Right`: The side of the dropdown an option's tooltip appears on, level with its row. It never covers the dropdown, which is drawn over it, so Cursor counts as Right.
 - `TooltipOffset: float = 8 [0..]`: Space between the dropdown and the tooltip.

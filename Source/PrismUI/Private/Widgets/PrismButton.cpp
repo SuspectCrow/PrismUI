@@ -8,6 +8,7 @@
 #include "Core/PrismMotion.h"
 #include "Core/PrismTheme.h"
 #include "Styles/PrismBuiltInStyles.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Styles/PrismSpinnerStyle.h"
 #include "Styles/PrismStyleAsset.h"
 #include "Widgets/PrismIcon.h"
@@ -172,7 +173,7 @@ const FPrismInteractiveLook& UPrismButton::GetActiveLook() const
 
 void UPrismButton::RefreshStyle()
 {
-	NamedStyle.Resolve(*this, PrismStyle ? NAME_None : VariantName, *UPrismButtonStyle::StaticClass());
+	NamedStyle.Resolve(*this, PrismStyle, VariantName, PrismDefaultStyles::GetButton(Variant));
 	const UPrismTheme* Theme = FPrismThemeRegistry::ResolveTheme(this);
 	const UPrismButtonStyle* ActiveStyle = GetActiveStyle();
 	const PrismButtonPrivate::FMeasures Measures = PrismButtonPrivate::GetMeasures(ActiveStyle, ControlSize, Theme);

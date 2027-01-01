@@ -96,7 +96,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu")
 	TObjectPtr<UPrismMenuStyle> Style;
 
-	/** A design the theme has by this name (its Styles list). None, or a name the theme does not have: the built-in design. */
+	/**
+	 * A design the theme has by this name (its Styles list). None, or a name the theme does not have:
+	 * the theme's Menu.Default, or else the built-in design.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetMenuStyleOptions"))
 	FName StyleName;
 

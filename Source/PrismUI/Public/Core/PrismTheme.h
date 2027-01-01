@@ -196,9 +196,15 @@ public:
 	TMap<FName, TSoftObjectPtr<USoundBase>> Sounds;
 
 	/**
-	 * Styles by name (Button.Primary, Dialog.Default...), any Prism style asset each. A Prism Button takes one with its
-	 * Variant Name; a Prism Check Box, Switch, Radio Button, Select, Section, Dialog and Tooltip with their Style Name. Another theme can give the same name another
-	 * asset, and so another shape. Loaded when a theme that uses them becomes active, as fonts are.
+	 * Styles by name, any Prism style asset each. Some names are defaults, used by every widget that has no style of its
+	 * own: CheckBox.Default, Switch.Default, RadioButton.Default, Select.Default, Section.Default, Dialog.Default,
+	 * Menu.Default, Tooltip.Default, Carousel.Default, NumberBox.Default, Drag.Default, and for a Prism Button the one of
+	 * its Variant: Button.Primary, Button.Secondary, Button.Outline, Button.Ghost, Button.Danger, Button.Tab. A default
+	 * the theme does not have, or has without an asset, leaves the widget its built-in design. Any other name is used by
+	 * the widgets that ask for it, with their Style Name or a button's Variant Name.
+	 *
+	 * Another theme can give the same name another asset, and so another shape. Loaded when a theme that uses them
+	 * becomes active, as fonts are.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Styles")
 	TMap<FName, TSoftObjectPtr<UPrismStyleAsset>> Styles;

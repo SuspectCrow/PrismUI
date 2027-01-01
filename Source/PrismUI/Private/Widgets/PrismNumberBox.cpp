@@ -9,6 +9,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "PrismUIModule.h"
 #include "Slate/SPrismNumberBox.h"
+#include "Styles/PrismDefaultStyles.h"
 #include "Styling/CoreStyle.h"
 
 #define LOCTEXT_NAMESPACE "PrismUI"
@@ -411,7 +412,7 @@ void UPrismNumberBox::HandleThemeChanged()
 
 void UPrismNumberBox::RefreshStyle()
 {
-	NamedStyle.Resolve(*this, Style ? NAME_None : StyleName, *UPrismNumberBoxStyle::StaticClass());
+	NamedStyle.Resolve(*this, Style, StyleName, PrismDefaultStyles::Get(*UPrismNumberBoxStyle::StaticClass()), FPrismNamedStyle::IsUntouched(Look, GetDefault<UPrismNumberBox>()->Look));
 	RefreshLook();
 	RefreshStates(/*bAnimate*/ false);
 }

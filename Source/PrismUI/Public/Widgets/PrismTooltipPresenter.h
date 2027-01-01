@@ -24,7 +24,10 @@ struct PRISMUI_API FPrismTooltipSettings
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tooltip")
 	TObjectPtr<UPrismTooltipStyle> Style;
 
-	/** A design the theme has by this name (its Styles list). None, or a name the theme does not have: the built-in design. */
+	/**
+	 * A design the theme has by this name (its Styles list). None, or a name the theme does not have:
+	 * the theme's Tooltip.Default, or else the built-in design. A Tooltip Class keeps its own design.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tooltip", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetTooltipStyleOptions"))
 	FName StyleName;
 

@@ -29,7 +29,7 @@ The design of a Prism Menu and of the submenus it opens: the panel, its rows, he
 - `SubmenuDelay: float = 0.2 [0..]`: Seconds the pointer has to stay on a row before its submenu opens or the one beside it closes. Keys do not wait.
 - `SubmenuOffset: float = -2`: Space between a menu and its submenu. Below 0 they overlap.
 - `TooltipStyle: PrismTooltipStyle`: The design of the tooltip that says why a row cannot be chosen.
-- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the built-in design.
+- `TooltipStyleName: Name {if TooltipStyle == nullptr}`: A tooltip design the theme has by this name. None, or a name the theme does not have: the theme's Tooltip.Default, or else the built-in design.
 - `Transition: PrismTransition`: How a menu fades in. It closes at once, so it is never in the way. 0 seconds shows it at once.
 - `OpenSound: Name = Sound.Open`: A menu or a submenu opens. None is silent, as for each of these.
 - `CloseSound: Name = Sound.Close`: The menu closes with nothing chosen.

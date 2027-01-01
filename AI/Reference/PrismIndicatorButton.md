@@ -7,9 +7,9 @@ An indicator with a label beside it: what a check box, a switch and a radio butt
 ## Settings
 
 - `PrismStyle: PrismToggleStyle`: The control's design as an asset: the box or track, its mark, the label's look.
-- `StyleName: Name {if PrismStyle == nullptr}`: A design the theme has by this name (its Styles list), so another theme can give the control another shape. None, or a name the theme does not have: the built-in design. The names offered here, and what the designer draws, come from Project Settings > Prism UI > Default Theme.
+- `StyleName: Name {if PrismStyle == nullptr}`: A design the theme has by this name (its Styles list), so another theme can give the control another shape. None, or a name the theme does not have: the theme's default style (CheckBox.Default, Switch.Default or RadioButton.Default), or else the built-in design. In a Blueprint with its own layout the default only reaches an Indicator without a style or a look of its own. The names offered here, and what the designer draws, come from Project Settings > Prism UI > Default Theme.
 - `LabelText: Text`: Text beside the indicator. Empty leaves the indicator alone, with no gap.
-- `LabelTypography: Name = Body.Medium`: Text style of the label. A Prism Style brings its own.
+- `LabelTypography: Name = Body.Medium`: Text style of the label. A Prism Style brings its own. One changed here stays when the theme's default style is used.
 
 ## Widgets a Blueprint of it can have, by name
 
@@ -18,6 +18,6 @@ An indicator with a label beside it: what a check box, a switch and a radio butt
 
 ## Functions
 
-- `SetPrismStyle(InStyle: PrismToggleStyle)`: Uses a style asset for the control's design. Null returns to the Style Name, or else the built-in design.
-- `SetStyleName(InName: Name)`: Uses a style the theme has by this name. None returns to the built-in design.
+- `SetPrismStyle(InStyle: PrismToggleStyle)`: Uses a style asset for the control's design. Null returns to the Style Name, else the theme's default style, else the built-in design.
+- `SetStyleName(InName: Name)`: Uses a style the theme has by this name. None returns to the theme's default style, or else the built-in design.
 - `GetLabelText() -> Text`, `SetLabelText(InText: Text)`

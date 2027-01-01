@@ -73,8 +73,8 @@ public:
 	const FPrismTooltipContent& GetContent() const { return Content; }
 
 	/**
-	 * Uses a style asset, or else the style the theme has by this name. With neither the built-in tooltip has its built-in
-	 * look and a Blueprint keeps its own.
+	 * Uses a style asset, or else the style the theme has by this name. With neither the built-in tooltip has the theme's
+	 * Tooltip.Default, or else its built-in look, and a Blueprint keeps its own.
 	 */
 	void SetStyle(UPrismTooltipStyle* InStyle, FName InStyleName);
 
@@ -210,7 +210,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tooltip")
 	TObjectPtr<UPrismTooltipStyle> Style;
 
-	/** A design the theme has by this name (its Styles list). None, or a name the theme does not have: the built-in design. */
+	/**
+	 * A design the theme has by this name (its Styles list). None, or a name the theme does not have:
+	 * the theme's Tooltip.Default, or else the built-in design. A Tooltip Class keeps its own design.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tooltip", meta = (EditCondition = "Style == nullptr", GetOptions = "PrismUI.PrismThemeLibrary.GetTooltipStyleOptions"))
 	FName StyleName;
 

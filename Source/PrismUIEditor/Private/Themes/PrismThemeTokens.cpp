@@ -10,6 +10,7 @@
 #include "Sound/SoundBase.h"
 #include "Styles/PrismGradientPreset.h"
 #include "Styles/PrismStyleAsset.h"
+#include "Themes/PrismThemeFamily.h"
 #include "Tokens/PrismTokenKind.h"
 #include "UObject/PropertyIterator.h"
 
@@ -57,6 +58,21 @@ namespace PrismThemeTokensPrivate
 		}
 		FScriptMapHelper Helper(Map, Map->ContainerPtrToValuePtr<void>(&Theme));
 		return Helper.FindValueFromHash(&Token);
+	}
+
+	/** Why no token can have this name, whatever the themes have. */
+	FText FindSpellingProblem(const FString& Trimmed)
+	{
+		if (Trimmed.IsEmpty() || FName(*Trimmed).IsNone())
+		{
+			return LOCTEXT("NoName", "Type a name, such as Primary.Hover.");
+		}
+		FText Reason;
+		if (!FName::IsValidXName(Trimmed, TEXT(" ,\"'<>|\t\r\n"), &Reason) || Trimmed.StartsWith(TEXT(".")) || Trimmed.EndsWith(TEXT(".")))
+		{
+			return LOCTEXT("BadName", "Letters, digits and dots between them: Primary.Hover.");
+		}
+		return FText::GetEmpty();
 	}
 
 	bool HasOwn(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token)
@@ -214,8 +230,22 @@ EPrismTokenSource PrismThemeTokens::GetSource(const FPrismTokenTable& Table, con
 
 bool PrismThemeTokens::HasParentValue(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token)
 {
+	return FindParentWith(Table, Theme, Token) != nullptr;
+}
+
+const UPrismTheme* PrismThemeTokens::FindParentWith(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token)
+{
 	using namespace PrismThemeTokensPrivate;
-	return Theme.Parent && VisitChain(*Theme.Parent, [&](const UPrismTheme& Current) { return HasOwn(Table, Current, Token); });
+	const UPrismTheme* Found = nullptr;
+	if (Theme.Parent)
+	{
+		VisitChain(*Theme.Parent, [&](const UPrismTheme& Current)
+		{
+			Found = HasOwn(Table, Current, Token) ? &Current : nullptr;
+			return Found != nullptr;
+		});
+	}
+	return Found;
 }
 
 const void* PrismThemeTokens::FindValue(const FPrismTokenTable& Table, const UPrismTheme& Theme, FName Token)
@@ -246,16 +276,16 @@ bool PrismThemeTokens::LeadsTo(const FPrismTokenTable& Table, const UPrismTheme&
 FText PrismThemeTokens::FindNameProblem(const FPrismTokenTable& Table, TConstArrayView<const UPrismTheme*> Themes, const FString& Name)
 {
 	const FString Trimmed = Name.TrimStartAndEnd();
-	if (Trimmed.IsEmpty() || FName(*Trimmed).IsNone())
-	{
-		return LOCTEXT("NoName", "Type a name, such as Primary.Hover.");
-	}
-	FText Reason;
-	if (!FName::IsValidXName(Trimmed, TEXT(" ,\"'<>|\t\r\n"), &Reason) || Trimmed.StartsWith(TEXT(".")) || Trimmed.EndsWith(TEXT(".")))
-	{
-		return LOCTEXT("BadName", "Letters, digits and dots between them: Primary.Hover.");
-	}
-	return GetTokens(Table, Themes).Contains(FName(*Trimmed)) ? FText::Format(LOCTEXT("Taken", "{0} already has {1}."), Table.Title, FText::FromString(Trimmed)) : FText::GetEmpty();
+	const FText Problem = PrismThemeTokensPrivate::FindSpellingProblem(Trimmed);
+	return Problem.IsEmpty() && GetTokens(Table, Themes).Contains(FName(*Trimmed)) ? FText::Format(LOCTEXT("Taken", "{0} already has {1}."), Table.Title, FText::FromString(Trimmed)) : Problem;
+}
+
+FText PrismThemeTokens::FindOwnNameProblem(const FPrismTokenTable& Table, const UPrismTheme& Theme, const FString& Name)
+{
+	const FString Trimmed = Name.TrimStartAndEnd();
+	const FText Problem = PrismThemeTokensPrivate::FindSpellingProblem(Trimmed);
+	return Problem.IsEmpty() && GetSource(Table, Theme, FName(*Trimmed)) == EPrismTokenSource::Own
+		? FText::Format(LOCTEXT("TakenHere", "{0} already has its own {1}."), PrismThemeFamily::GetTitle(Theme), FText::FromString(Trimmed)) : Problem;
 }
 
 void PrismThemeTokens::SetValue(const FPrismTokenTable& Table, UPrismTheme& Theme, FName Token, const void* Value, EPropertyChangeType::Type Change)
@@ -298,13 +328,30 @@ void PrismThemeTokens::Create(const FPrismNewToken& New, const void* Value)
 	{
 		return;
 	}
-	const FScopedTransaction Transaction(FText::Format(LOCTEXT("Create", "Create Token {0}"), FText::FromName(New.Name)));
-	if (!New.AliasOf.IsNone() && SetAlias(Table, *New.Theme, New.Name, New.AliasOf))
+	FScopedTransaction Transaction(FText::Format(LOCTEXT("Create", "Create Token {0}"), FText::FromName(New.Name)));
+	if (!New.AliasOf.IsNone())
 	{
+		if (!SetAlias(Table, *New.Theme, New.Name, New.AliasOf))
+		{
+			Transaction.Cancel();
+		}
 		return;
 	}
 	const FSoftObjectPtr Asset(New.Asset);
 	SetValue(Table, *New.Theme, New.Name, Table.AssetClass ? &Asset : Value);
+}
+
+void PrismThemeTokens::CreateOverParent(const FPrismNewToken& New)
+{
+	const FPrismTokenTable& Table = GetTables()[New.Table];
+	if (!New.Theme)
+	{
+		return;
+	}
+	const FPrismTokenPreview Now = PrismTokens::Describe(*Table.Kind, *New.Theme, New.Name);
+	Create(New, Now.Color.IsSet() ? static_cast<const void*>(&Now.Color.GetValue())
+		: Now.Number.IsSet() ? static_cast<const void*>(&Now.Number.GetValue())
+		: FindValue(Table, *New.Theme, New.Name));
 }
 
 bool PrismThemeTokens::SetAlias(const FPrismTokenTable& Table, UPrismTheme& Theme, FName Token, FName Target)
