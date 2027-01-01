@@ -78,7 +78,7 @@ def import_sounds(sound_class):
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
 
     sounds = {}
-    for (name, (_, volume)), task in zip(SOUNDS.items(), tasks):
+    for (name, (file_name, volume)), task in zip(SOUNDS.items(), tasks):
         path = f"{FOLDER}/{asset_name(name)}"
         sound = unreal.EditorAssetLibrary.load_asset(path) if task.get_editor_property("imported_object_paths") else None
         if not isinstance(sound, unreal.SoundWave):
@@ -87,6 +87,8 @@ def import_sounds(sound_class):
         sound.set_editor_property("volume", volume)
         # A few KB each and played at once on a click: kept whole in memory with the theme, never streamed.
         sound.set_editor_property("loading_behavior", unreal.SoundWaveLoadingBehavior.FORCE_INLINE)
+        # Only the file's name: the plugin is public, and the folder on this computer is nobody's business.
+        sound.get_editor_property("asset_import_data").scripted_add_filename(f"{file_name}.ogg", 0, "")
         if not unreal.EditorAssetLibrary.save_asset(path, only_if_is_dirty=False):
             raise RuntimeError(f"[PrismSounds] Save failed: {path}")
         sounds[name] = sound

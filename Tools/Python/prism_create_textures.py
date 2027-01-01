@@ -32,6 +32,8 @@ STRIPES_SAMPLES = 4
 NOISE_SIZE = 128
 NOISE_SEED = 1
 
+INTERCHANGE_PNG = "Interchange.FeatureFlags.Import.PNG"
+
 
 def stripe_alpha(x, y):
     """Share of the pixel (x, y) covered by a stripe, 0..255."""
@@ -99,7 +101,10 @@ def create_texture(name, make_rows, extra_properties):
     task.set_editor_property("automated", True)
     task.set_editor_property("replace_existing", False)
     task.set_editor_property("save", False)
+    # Interchange, the newer importer, also keeps the file's whole path in the asset: the plugin is public, so not with it.
+    unreal.SystemLibrary.execute_console_command(None, f"{INTERCHANGE_PNG} 0")
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    unreal.SystemLibrary.execute_console_command(None, f"{INTERCHANGE_PNG} 1")
 
     # An import that made nothing must not go on to change an asset that was already there.
     if not task.get_editor_property("imported_object_paths"):
@@ -116,6 +121,8 @@ def create_texture(name, make_rows, extra_properties):
     texture.set_editor_property("srgb", True)
     for key, value in extra_properties.items():
         texture.set_editor_property(key, value)
+    # Only the file's name here too.
+    texture.get_editor_property("asset_import_data").scripted_add_filename(f"{name}.png", 0, "")
     if not unreal.EditorAssetLibrary.save_asset(asset_path, only_if_is_dirty=False):
         raise RuntimeError(f"[PrismTextures] Save failed: {asset_path}")
 
