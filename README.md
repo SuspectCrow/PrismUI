@@ -1,9 +1,17 @@
+![Prism UI: one theme, every look. Free UI library for Unreal Engine.](Resources/Readme/Banner.png)
+
 # Prism UI
 
 A UI design system for Unreal Engine projects that use CommonUI: a theme of named values (tokens), one renderer for shapes,
 strokes and shadows, and a widget library built on both. It works beside UMG and CommonUI and replaces neither.
 
-**Status:** beta (0.1.0). Made with Unreal Engine 5.8 on Windows (DX12); other versions and platforms are not tested.
+**Status:** beta (0.1.0), in development. Made with Unreal Engine 5.8 on Windows (DX12); other versions and platforms are not tested.
+
+One screen, two themes. Only the theme is different:
+
+| Dark | Light |
+| --- | --- |
+| ![A bag screen in the dark theme: item tiles, an item card, two bars and key hints](Tests/Pictures/Sample_Dark.png) | ![The same bag screen in the light theme](Tests/Pictures/Sample_Light.png) |
 
 ## What is in it
 
@@ -18,6 +26,19 @@ strokes and shadows, and a widget library built on both. It works beside UMG and
 - **Accessibility:** reduced motion, text size and colour-blind themes.
 - **Languages:** the plugin's own words (Yes, No, key names) are in English and Turkish.
 - **Editor:** a token picker, a token editor, gradient and fill windows, and checks for wrong token names on save.
+
+<details>
+<summary><b>Pictures of the widgets</b></summary>
+
+| | |
+| --- | --- |
+| Buttons<br>![Buttons](Tests/Pictures/Buttons_Dark.png) | Inputs<br>![Inputs](Tests/Pictures/Inputs_Dark.png) |
+| Lists<br>![Lists](Tests/Pictures/Lists_Dark.png) | Overlays<br>![Overlays](Tests/Pictures/Overlays_Dark.png) |
+| Status and keys<br>![Status and keys](Tests/Pictures/Status_Dark.png) | Shapes<br>![Shapes](Tests/Pictures/Shapes_Dark.png) |
+
+Drawn by the plugin's own tests, in Unreal Engine 5.8.
+
+</details>
 
 ## Install
 
