@@ -1,9 +1,8 @@
 #include "Widgets/PrismMenuInput.h"
 
 #include "Components/Widget.h"
+#include "Core/PrismActionKeys.h"
 #include "Core/PrismUISettings.h"
-#include "EnhancedInputSubsystems.h"
-#include "Engine/LocalPlayer.h"
 #include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "InputAction.h"
@@ -141,10 +140,7 @@ namespace PrismMenuInputPrivate
 			{
 				return KeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Top;
 			}
-			const UWidget* Host = Component.GetOwner().Get();
-			const ULocalPlayer* Player = Host ? Host->GetOwningLocalPlayer() : nullptr;
-			const UEnhancedInputLocalPlayerSubsystem* EnhancedInput = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
-			return EnhancedInput && EnhancedInput->QueryKeysMappedToAction(Action).Contains(KeyEvent.GetKey());
+			return PrismActionKeys::IsMapped(*Action, Component.GetOwner().Get(), KeyEvent.GetKey());
 		}
 
 		TWeakObjectPtr<UPrismMenuComponent> Pressed;

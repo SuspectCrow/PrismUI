@@ -69,6 +69,8 @@ namespace PrismTests
 		{
 			for (int32 Frame = 0; Frame < Frames; ++Frame)
 			{
+				// The engine's loop calls this before Slate's own tick: it ticks the input processors.
+				App.FinishedInputThisFrame();
 				App.Tick();
 			}
 		}

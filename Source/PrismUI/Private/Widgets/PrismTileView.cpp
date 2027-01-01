@@ -1,8 +1,11 @@
 #include "Widgets/PrismTileView.h"
 
 #include "Core/PrismTheme.h"
+#include "Slate/SPrismDropMark.h"
 #include "Slate/SPrismTableViews.h"
+#include "Widgets/PrismItemCarry.h"
 #include "Widgets/PrismScrollBarLook.h"
+#include "Widgets/PrismTooltipPresenter.h"
 
 #define LOCTEXT_NAMESPACE "PrismUI"
 
@@ -35,6 +38,12 @@ TSharedRef<STableViewBase> UPrismTileView::RebuildListWidget()
 	MyBar = TileWidget->GetPrismScrollBar();
 	MyFrame = TileWidget->GetScrollFrame();
 	MyBar->SetOnInteractionChanged(FSimpleDelegate::CreateUObject(this, &UPrismTileView::HandleBarInteractionChanged));
+	if (UsesItemDrag() && !IsDesignTime())
+	{
+		TileWidget->AddOverlay(SAssignNew(DropMark, SPrismDropMark));
+		TileWidget->SetOnViewKey(FPrismOnViewKey::CreateUObject(this, &UPrismTileView::HandleViewKey));
+		FPrismItemCarry::AddView(*this);
+	}
 	ThemeBinding.Bind(this);
 	ApplyLook();
 	ApplyThumb(/*bAnimate*/ false);
@@ -51,6 +60,13 @@ void UPrismTileView::SynchronizeProperties()
 
 void UPrismTileView::ReleaseSlateResources(bool bReleaseChildren)
 {
+	FPrismItemCarry::HandleViewReleased(*this);
+	if (DropReason)
+	{
+		DropReason->Release();
+		DropReason = nullptr;
+	}
+	DropMark.Reset();
 	Super::ReleaseSlateResources(bReleaseChildren);
 	ThemeBinding.Unbind();
 	MyBar.Reset();
@@ -63,6 +79,7 @@ void UPrismTileView::ApplyLook()
 	{
 		return;
 	}
+	NamedDragStyle.Resolve(*this, DragStyle || !UsesItemDrag() ? NAME_None : DragStyleName, *UPrismDragStyle::StaticClass());
 	FPrismScrollFrameSettings Settings;
 	Settings.Visibility = BarVisibility;
 	Settings.Placement = BarPlacement;

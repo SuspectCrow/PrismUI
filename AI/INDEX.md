@@ -65,6 +65,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismButtonStyle: Everything that makes up a button's design: its looks per state, its label's text style and its measurements.
 - PrismCarouselStyle: A shared design for Prism Carousels: assign it to many and edit it once.
 - PrismDialogStyle: A shared design for Prism Dialogs: assign it to many and edit it once.
+- PrismDragStyle: A shared design for carrying items: assign it to many Prism Tile Views and edit it once.
 - PrismGradientPreset: A gradient's colours, shared: the stops and how they blend.
 - PrismInteractiveStyle: The looks of something interactive: a resting look and what hover, press, focus, selection and the other states change.
 - PrismKeyGlyphs: What each key is called on a Prism Key Hint: short names for the keyboard and mouse ("Esc", "LMB"), for gamepads in general ("A", "LB") and for gamepad families that name buttons their own way (PlayStation's cross and circle).
@@ -94,6 +95,7 @@ Each name is a page: `Reference/<name>.md`.
 
 - PrismCommonButtonStyle: The CommonUI button style Prism buttons use.
 - PrismInputSubsystem: Gives every local player the UI's input mappings (Project Settings > Prism UI > UI Mapping Context): the keys of accept and back that CommonUI and the Prism action bar look up.
+- PrismItemDrag: An item on its way from one Prism Tile View to another place, in the same view or in another one: what it is, where it comes from and the place it is over.
 - PrismMenuComponent: Gives the widget it is added to a context menu: Add Component > Prism Menu in the Widget Blueprint's Details panel.
 - PrismMenuItem: One line of a Prism Menu.
 - PrismNotificationLibrary: Notifications from a Blueprint graph (see Prism Notification Subsystem).
@@ -123,6 +125,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismCornerTokens: A theme number token for each corner, laid over plain radii.
 - PrismDialogButton: One button of a Prism Dialog.
 - PrismDialogLook: The design of a Prism Dialog: the darkened screen behind it, its panel, its texts, its buttons' spacing and how it comes and goes.
+- PrismDragLook: The design of an item that is carried out of a Prism Tile View, and of the places it is carried over.
 - PrismEasingCurve: An easing curve for interaction animations.
 - PrismFill: One fill layer of a shape: a colour, a gradient or an image.
 - PrismFontFamily: A font family of the theme (Primary, Display, Monospace...).

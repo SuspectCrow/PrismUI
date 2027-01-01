@@ -411,7 +411,7 @@ UPrismTheme* UPrismTheme::GetBuiltInTheme()
 	// without them; what they give is a name another theme can fill with a shape of its own.
 	for (const TCHAR* Name : { TEXT("Button.Primary"), TEXT("Button.Secondary"), TEXT("Button.Outline"), TEXT("Button.Ghost"), TEXT("Button.Danger"), TEXT("Button.Tab"),
 		TEXT("Select.Default"), TEXT("Section.Default"), TEXT("Dialog.Default"), TEXT("Menu.Default"), TEXT("Carousel.Default"),
-		TEXT("NumberBox.Default") })
+		TEXT("NumberBox.Default"), TEXT("Drag.Default") })
 	{
 		const FString AssetName = TEXT("UI_Prism") + FString(Name).Replace(TEXT("."), TEXT(""));
 		Theme->Styles.Add(FName(Name), TSoftObjectPtr<UPrismStyleAsset>(FSoftObjectPath(FString::Printf(TEXT("/PrismUI/Styles/%s.%s"), *AssetName, *AssetName))));

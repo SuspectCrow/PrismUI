@@ -6,6 +6,10 @@
 #include "SCommonTileView.h"
 #include "Slate/SPrismScrollBar.h"
 #include "Slate/SPrismScrollFrame.h"
+#include "Widgets/SOverlay.h"
+
+/** A key that goes to what is focused in a view, before the focused entry sees it. Returns whether the view used it. */
+DECLARE_DELEGATE_RetVal_OneParam(bool, FPrismOnViewKey, const FKeyEvent&);
 
 /**
  * One of CommonUI's table views (a list or a tile view) with a Prism scroll bar in place of the engine's. Built by
@@ -45,9 +49,41 @@ public:
 	 */
 	void ScrollBySlateUnits(float Amount)
 	{
+		ScrollAtOnce(Amount);
+		bStickScrolled = true;
+	}
+
+	/** The same, with the focus left where it is: for a pointer that scrolls. */
+	void ScrollAtOnce(float Amount)
+	{
 		this->ScrollBy(this->GetCachedGeometry(), Amount, EAllowOverscroll::No);
 		this->CurrentScrollOffset = this->DesiredScrollOffset;
-		bStickScrolled = true;
+	}
+
+	/** Lays a widget over the rows, in the whole view. */
+	void AddOverlay(const TSharedRef<SWidget>& Widget)
+	{
+		this->ChildSlot
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				Frame.ToSharedRef()
+			]
+			+ SOverlay::Slot()
+			[
+				Widget
+			]
+		];
+	}
+
+	int32 GetItemsPerLine() const { return FMath::Max(1, this->GetNumItemsPerLine()); }
+
+	/** Moves the focus to an item, scrolling to it when needed. Navigation goes on from it. The selection stays. */
+	void FocusItem(const ItemType& Item, int32 UserIndex)
+	{
+		this->SelectorItem = Item;
+		this->RequestNavigateToItem(Item, UserIndex);
 	}
 
 	TSharedPtr<SPrismScrollBar> GetPrismScrollBar() const { return Bar; }
@@ -142,9 +178,7 @@ private:
 		}
 		if (const TOptional<int32> Index = FindItemToFocusInView())
 		{
-			const ItemType Item = this->GetItems()[Index.GetValue()];
-			this->SelectorItem = Item;
-			this->RequestNavigateToItem(Item, UserIndex.GetValue());
+			FocusItem(this->GetItems()[Index.GetValue()], UserIndex.GetValue());
 		}
 	}
 
@@ -170,6 +204,17 @@ template <typename ItemType>
 class SPrismTileView : public TPrismTableView<ItemType, SCommonTileView<ItemType>>
 {
 public:
+	void SetOnViewKey(const FPrismOnViewKey& InOnViewKey) { OnViewKey = InOnViewKey; }
+
+	virtual FReply OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
+	{
+		if (OnViewKey.IsBound() && OnViewKey.Execute(InKeyEvent))
+		{
+			return FReply::Handled();
+		}
+		return SCommonTileView<ItemType>::OnPreviewKeyDown(MyGeometry, InKeyEvent);
+	}
+
 	virtual FReply OnFocusReceived(const FGeometry& MyGeometry, const FFocusEvent& InFocusEvent) override
 	{
 		const bool bByNavigation = InFocusEvent.GetCause() == EFocusCause::Navigation || InFocusEvent.GetCause() == EFocusCause::SetDirectly;
@@ -204,4 +249,7 @@ public:
 		}
 		return STileView<ItemType>::OnFocusReceived(MyGeometry, InFocusEvent);
 	}
+
+private:
+	FPrismOnViewKey OnViewKey;
 };

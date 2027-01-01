@@ -150,4 +150,7 @@ public:
 
 	UFUNCTION()
 	static TArray<FName> GetNumberBoxStyleOptions();
+
+	UFUNCTION()
+	static TArray<FName> GetDragStyleOptions();
 };

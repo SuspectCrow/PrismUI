@@ -74,6 +74,14 @@ public:
 	TSoftObjectPtr<UInputAction> MenuAction;
 
 	/**
+	 * The Input Action that picks up the focused item of a Prism Tile View with Allow Drag Drop on, to carry it with keys or
+	 * a gamepad. Its keys come from the player's mapping contexts, such as the UI Mapping Context. Empty: M and the
+	 * gamepad's left face button do.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Drag and Drop")
+	TSoftObjectPtr<UInputAction> MoveAction;
+
+	/**
 	 * The viewport layer of notifications when no Prism Toast Host is on screen: above dialogs and below Prism tooltips
 	 * by default. A host placed in a widget is drawn where that widget is.
 	 */

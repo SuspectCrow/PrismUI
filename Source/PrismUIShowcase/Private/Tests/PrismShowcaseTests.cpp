@@ -10,6 +10,7 @@
 #include "PrismShowcaseListsPage.h"
 #include "PrismShowcasePage.h"
 #include "PrismShowcaseSamplePage.h"
+#include "Widgets/PrismItemDrag.h"
 #include "PrismShowcaseScreen.h"
 #include "Extensions/UIComponentUserWidgetExtension.h"
 #include "Tests/PrismScreenGame.h"
@@ -364,14 +365,18 @@ bool FPrismShowcaseSampleTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The first item is looked at"), ItemName->GetText().ToString(), Page->Items[0].Name.ToString());
 
 	Equip->OnClicked().Broadcast();
-	TestEqual(TEXT("An item that is on can be taken off"), Equip->GetLabelText().ToString(), FString(TEXT("Take off")));
+	const UPrismTileView* WeaponSlot = Tree.FindWidget<UPrismTileView>(TEXT("WeaponSlot"));
+	TestEqual(TEXT("Equip puts it into the weapon slot"), Cast<UPrismShowcaseItem>(WeaponSlot->GetItemAt(0))->Data.Name.ToString(), Page->Items[0].Name.ToString());
+	TestEqual(TEXT("...where it is still looked at"), ItemName->GetText().ToString(), Page->Items[0].Name.ToString());
+	TestEqual(TEXT("...and can be taken off"), Equip->GetLabelText().ToString(), FString(TEXT("Take off")));
 
 	const int32 Several = Page->Items.IndexOfByPredicate([](const FPrismShowcaseItemData& Item) { return Item.Count > 1; });
 	if (TestTrue(TEXT("The bag has several of something"), Several != INDEX_NONE))
 	{
 		Bag->SetSelectedIndex(Several);
 		TestEqual(TEXT("Another item is looked at"), ItemName->GetText().ToString(), Page->Items[Several].Name.ToString());
-		TestEqual(TEXT("...which is not on"), Equip->GetLabelText().ToString(), FString(TEXT("Equip")));
+		TestTrue(TEXT("...which is no weapon"), !Equip->GetIsEnabled() && Equip->GetLabelText().ToString() == TEXT("Equip"));
+		TestNull(TEXT("Only one of the views shows a selection"), WeaponSlot->GetSelectedItem<UObject>());
 		const UPrismShowcaseItem* Item = Bag->GetSelectedItem<UPrismShowcaseItem>();
 		for (int32 Left = Page->Items[Several].Count - 1; Left > 0; --Left)
 		{
@@ -422,7 +427,7 @@ bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
 	{
 		Game.Tick();
 	}
-	// Rows of the bag's menu: 0 the name, 1 Equip, 2 Send to, 3 Split, 4 Favorite, 5 a line, 6 Drop.
+	// Rows of the bag's menu: 0 the name, 1 Equip, 2 Send to, 3 Move, 4 Split, 5 Favorite, 6 a line, 7 Drop.
 	const auto GetRow = [Menu](int32 Index) { return Menu->IsMenuOpen() ? Menu->GetMenu()->GetRow(Index) : nullptr; };
 
 	// The mouse: the third item, lamp oil, of which there are several.
@@ -435,9 +440,9 @@ bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
 	Game.Click(GetMiddle(GetTile(2)), EKeys::RightMouseButton);
 	TestTrue(TEXT("A right click on an item opens its menu"), Menu->IsMenuOpen() && Menu->GetListItem() == Oil);
 	TestTrue(TEXT("...and selects it"), Bag->GetSelectedItem<UObject>() == Oil);
-	Game.Click(GetMiddle(GetRow(4)), EKeys::LeftMouseButton);
+	Game.Click(GetMiddle(GetRow(5)), EKeys::LeftMouseButton);
 	TestTrue(TEXT("Favorite is turned on and the menu stays"), Oil->Data.bFavorite && Menu->IsMenuOpen());
-	Game.Click(GetMiddle(GetRow(3)), EKeys::LeftMouseButton);
+	Game.Click(GetMiddle(GetRow(4)), EKeys::LeftMouseButton);
 	TestFalse(TEXT("Split closes it"), Menu->IsMenuOpen());
 	TestEqual(TEXT("...and half of them go to an empty place"), GetItem(Page->Items.Num())->Data.Count, OilCount / 2);
 	TestEqual(TEXT("...the rest stay"), Oil->Data.Count, OilCount - OilCount / 2);
@@ -454,7 +459,7 @@ bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Shift+F10 opens the menu of the selected item"), Menu->IsMenuOpen() && Menu->GetListItem() == Sword);
 	const FVector2D MenuStart = Menu->IsMenuOpen() ? FVector2D(Menu->GetMenu()->GetPanel()->GetCachedGeometry().GetAbsolutePosition()) : FVector2D::ZeroVector;
 	TestTrue(TEXT("...over its tile"), GetTile(0)->GetCachedGeometry().IsUnderLocation(MenuStart));
-	TestTrue(TEXT("One thing cannot be split"), GetRow(3) && !GetRow(3)->GetItem()->bEnabled && !GetRow(3)->GetItem()->DisabledReason.IsEmpty());
+	TestTrue(TEXT("One thing cannot be split"), GetRow(4) && !GetRow(4)->GetItem()->bEnabled && !GetRow(4)->GetItem()->DisabledReason.IsEmpty());
 	Game.Press(EKeys::Down);
 	Game.Press(EKeys::Right);
 	Game.Press(EKeys::Enter);
@@ -475,6 +480,98 @@ bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
 	Game.Press(EKeys::Gamepad_FaceButton_Bottom);
 	TestTrue(TEXT("Drop is chosen"), !Menu->IsMenuOpen() && Shield->IsEmpty());
 	TestTrue(TEXT("The focus is back on the bag"), Game.GetFocused() == BagFocus);
+	Showcase->RemoveFromParent();
+	return true;
+}
+
+// The sample screen's items carried from one view to another, and what the page allows.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismShowcaseBagDragTest, "PrismUI.Showcase.BagDrag", PrismShowcaseTests::Flags | EAutomationTestFlags::NonNullRHI)
+
+bool FPrismShowcaseBagDragTest::RunTest(const FString& Parameters)
+{
+	PrismTests::FScreenGame Game;
+	UClass* Class = LoadClass<UPrismShowcase>(nullptr, PrismShowcaseTests::ShowcasePath);
+	TStrongObjectPtr<UPrismShowcase> Showcase(Class ? CreateWidget<UPrismShowcase>(Game.Controller, Class) : nullptr);
+	if (!TestNotNull(TEXT("The showcase loads"), Showcase.Get()))
+	{
+		return false;
+	}
+	Showcase->AddToViewport();
+	Showcase->ShowPage(Showcase->Pages.Num() - 1);
+	const UPrismShowcaseSamplePage* Page = Cast<UPrismShowcaseSamplePage>(Showcase->GetPage());
+	const UUIComponentUserWidgetExtension* Components = Page ? Page->GetExtension<UUIComponentUserWidgetExtension>() : nullptr;
+	const UPrismMenuComponent* Menu = Components ? Cast<UPrismMenuComponent>(Components->GetComponent(UPrismMenuComponent::StaticClass(), TEXT("Bag"))) : nullptr;
+	if (!TestNotNull(TEXT("The bag has a menu"), Menu))
+	{
+		return false;
+	}
+	UPrismTileView* Bag = Page->WidgetTree->FindWidget<UPrismTileView>(TEXT("Bag"));
+	UPrismTileView* Chest = Page->WidgetTree->FindWidget<UPrismTileView>(TEXT("Chest"));
+	UPrismTileView* WeaponSlot = Page->WidgetTree->FindWidget<UPrismTileView>(TEXT("WeaponSlot"));
+	const auto GetItem = [Bag](int32 Index) { return Cast<UPrismShowcaseItem>(Bag->GetItemAt(Index)); };
+	const auto GetTile = [Bag](int32 Index) { return Bag->GetEntryWidgetFromItem(Bag->GetItemAt(Index)); };
+	const auto GetMoveRow = [Menu]() { return Menu->IsMenuOpen() ? Menu->GetMenu()->GetRow(3) : nullptr; };
+	const auto GetMiddle = [](const UWidget* Widget)
+	{
+		return Widget ? FVector2D(Widget->GetCachedGeometry().GetAbsolutePositionAtCoordinates(FVector2f(0.5f, 0.5f))) : FVector2D::ZeroVector;
+	};
+	// The lists make their tiles when they are laid out.
+	constexpr int32 MaxFramesToWait = 30;
+	for (int32 Frame = 0; Frame < MaxFramesToWait && (!GetTile(2) || GetTile(2)->GetCachedGeometry().GetLocalSize().IsNearlyZero()); ++Frame)
+	{
+		Game.Tick();
+	}
+	Game.Tick(3);
+	UPrismShowcaseItem* Oil = GetItem(2);
+
+	// Move in the menu: the item is carried with the keys.
+	const auto GetData = [](const UPrismTileView* View, int32 Index) { return Cast<UPrismShowcaseItem>(View->GetItemAt(Index))->Data; };
+	const auto Drag = [&Game, &GetMiddle](const UPrismTileView* From, int32 FromIndex, const UPrismTileView* To, int32 ToIndex)
+	{
+		const FVector2D Start = GetMiddle(From->GetEntryWidgetFromItem(From->GetItemAt(FromIndex)));
+		const FVector2D End = GetMiddle(To->GetEntryWidgetFromItem(To->GetItemAt(ToIndex)));
+		Game.PointAt(Start);
+		Game.App.ProcessMouseButtonDownEvent(nullptr, Game.MakePointer(Start, EKeys::LeftMouseButton, true));
+		for (const FVector2D& Position : { Start + FVector2D(14.0, 0.0), End })
+		{
+			const FVector2D Before = Game.App.GetCursorPos();
+			Game.App.SetCursorPos(Position);
+			Game.App.ProcessMouseMoveEvent(FPointerEvent(0u, FSlateApplication::CursorPointerIndex, FVector2f(Position), FVector2f(Before), TSet<FKey>({ EKeys::LeftMouseButton }), EKeys::Invalid, 0.f, FModifierKeysState()));
+			Game.Tick(3);
+		}
+		Game.App.ProcessMouseButtonUpEvent(Game.MakePointer(End, EKeys::LeftMouseButton, false));
+		Game.Tick(3);
+	};
+	constexpr int32 Lock = 3;
+	Game.Click(GetMiddle(GetTile(Lock)), EKeys::RightMouseButton);
+	TestTrue(TEXT("The lock has its menu"), Menu->IsMenuOpen() && Menu->GetListItem() == GetItem(Lock));
+	TestEqual(TEXT("...with Move in it"), GetMoveRow() ? GetMoveRow()->GetItem()->Id.ToString() : FString(), FString(TEXT("Move")));
+	Game.Click(GetMiddle(GetMoveRow()), EKeys::LeftMouseButton);
+	Game.Tick(4);
+	TestTrue(TEXT("Move picks the item up"), Bag->GetItemDrag() && Bag->GetItemDrag()->GetItem() == GetItem(Lock));
+	// Two lines down the bag is empty, however many tiles a line has.
+	Game.Press(EKeys::Down);
+	Game.Press(EKeys::Down);
+	const int32 LockPlace = Bag->GetItemDrag() ? Bag->GetIndexForItem(Bag->GetItemDrag()->GetTargetItem()) : 0;
+	Game.Press(EKeys::Enter);
+	TestTrue(TEXT("...and accept puts it into the empty place"), GetItem(Lock)->IsEmpty() && GetData(Bag, LockPlace).Icon == TEXT("Lock"));
+
+	// The same thing in the chest: one pile.
+	const int32 OilInBag = Oil->Data.Count;
+	const int32 OilInChest = GetData(Chest, 0).Count;
+	TestEqual(TEXT("The chest has oil too"), GetData(Chest, 0).Name.ToString(), Oil->Data.Name.ToString());
+	Drag(Bag, 2, Chest, 0);
+	TestTrue(TEXT("Dragged onto the same thing they are one pile"), Oil->IsEmpty() && GetData(Chest, 0).Count == OilInBag + OilInChest);
+	TestTrue(TEXT("...which is looked at now"), Chest->GetSelectedItem<UObject>() == Chest->GetItemAt(0) && !Bag->GetSelectedItem<UObject>());
+	Drag(Bag, 4, Chest, 3);
+	TestTrue(TEXT("The star map stays in the bag"), !GetItem(4)->IsEmpty() && Cast<UPrismShowcaseItem>(Chest->GetItemAt(3))->IsEmpty());
+	Drag(Bag, LockPlace, WeaponSlot, 0);
+	TestTrue(TEXT("A lock does not fit into the weapon slot"), Cast<UPrismShowcaseItem>(WeaponSlot->GetItemAt(0))->IsEmpty());
+	// A weapon does, and what was there comes back the other way.
+	Drag(Bag, 0, WeaponSlot, 0);
+	TestEqual(TEXT("A sword does"), GetData(WeaponSlot, 0).Name.ToString(), Page->Items[0].Name.ToString());
+	Drag(Chest, 1, WeaponSlot, 0);
+	TestTrue(TEXT("Another one takes its place"), GetData(WeaponSlot, 0).Name.EqualTo(Page->ChestItems[1].Name) && GetData(Chest, 1).Name.EqualTo(Page->Items[0].Name));
 	Showcase->RemoveFromParent();
 	return true;
 }

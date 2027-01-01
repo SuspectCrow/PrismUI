@@ -169,7 +169,7 @@ def make_key(name):
 
 
 def get_input():
-    """The actions that turn the pages and the sample screen's three, and their keys."""
+    """The actions that turn the pages and the sample screen's four, and their keys."""
     def get_action(name, description):
         def set_up(action):
             action.set_editor_property("value_type", unreal.InputActionValueType.BOOLEAN)
@@ -180,11 +180,12 @@ def get_input():
     next_page = get_action("IA_PrismShowcaseNextPage", "Next page")
     equip = get_action("IA_PrismShowcaseEquip", "Equip")
     drop = get_action("IA_PrismShowcaseDrop", "Drop")
-    # For its key hint only: the Prism Menu component listens for these keys itself.
+    # For their key hints only: the Prism Menu component and the Prism Tile View listen for these keys themselves.
     menu = get_action("IA_PrismShowcaseMenu", "Menu")
+    move = get_action("IA_PrismShowcaseMove", "Move")
 
     keys = ((previous_page, ("Q", "Gamepad_LeftShoulder")), (next_page, ("E", "Gamepad_RightShoulder")), (equip, ("F", "Gamepad_RightTrigger")),
-            (drop, ("X", "Gamepad_FaceButton_Left")), (menu, ("RightMouseButton", "Gamepad_FaceButton_Top")))
+            (drop, ("X", "Gamepad_LeftTrigger")), (menu, ("RightMouseButton", "Gamepad_FaceButton_Top")), (move, ("M", "Gamepad_FaceButton_Left")))
     wanted = [(action.get_name(), name) for action, names in keys for name in names]
     context = get_or_make(INPUT_FOLDER, "IMC_PrismShowcase", unreal.InputMappingContext, unreal.InputMappingContext_Factory(), lambda context: None)
     mappings = context.get_editor_property("default_key_mappings").get_editor_property("mappings")
@@ -266,9 +267,9 @@ def make_chord(name, ctrl=False):
     return make_struct(unreal.InputChord, key=make_key(name), ctrl=ctrl)
 
 
-def make_item(name, icon, count=1, description="", new=False, damage=0, speed=0):
+def make_item(name, icon, count=1, description="", new=False, damage=0, speed=0, weapon=False, stays_in_bag=False):
     return make_struct(unreal.PrismShowcaseItemData, name=unreal.Text(name), icon=icon, count=count, description=unreal.Text(description), new=new,
-                       damage=damage, speed=speed)
+                       damage=damage, speed=speed, weapon=weapon, stays_in_bag=stays_in_bag)
 
 
 def write(widget, **texts):
@@ -995,8 +996,18 @@ def make_sample(name):
 
     bag_page = screen.add(unreal.VerticalBox, switcher)
     bag = screen.add(unreal.HorizontalBox, bag_page)
-    screen.list(screen.box(bag, 480, {"size": share(1.0)}), unreal.PrismTileView, "Bag", tile_class, EntryWidth=150, EntryHeight=120, TileAlignment="EvenlyWide",
-                HorizontalEntrySpacing=12, VerticalEntrySpacing=12)
+    # The bag is lower than its items: an item held at its edge scrolls it.
+    tiles = {"EntryWidth": 140, "EntryHeight": 108, "HorizontalEntrySpacing": 12, "VerticalEntrySpacing": 12, "bAllowDragDrop": True}
+    places = screen.add(unreal.VerticalBox, bag, slot={"size": share(1.0)})
+    screen.list(screen.box(places, 340), unreal.PrismTileView, "Bag", tile_class, TileAlignment="EvenlyWide", **tiles)
+    others = screen.add(unreal.HorizontalBox, places, slot={"padding": unreal.Margin(0, 12, 0, 0)})
+    for widget_name, label, slot in (("WeaponSlot", "Weapon", {"padding": unreal.Margin(0, 0, 24, 0)}), ("Chest", "Chest", {"size": share(1.0)})):
+        column = screen.add(unreal.VerticalBox, others, slot=slot)
+        screen.text(column, label, "Label.Medium", "Text.Secondary", slot={"padding": unreal.Margin(6, 0, 0, 2)})
+        box = screen.box(column, 108)
+        if widget_name == "WeaponSlot":
+            set_json(box, {"WidthOverride": 140, "bOverride_WidthOverride": True})
+        screen.list(box, unreal.PrismTileView, widget_name, tile_class, TileAlignment="LeftAligned", **tiles)
     panel = screen.add(unreal.PrismShape, bag, "ItemPanel", {"padding": unreal.Margin(24, 0, 0, 0)}, ContentPaddingTokens=every_side("Spacing.5"),
                        Size={"bOverrideWidth": True, "Width": 340}, Appearance={
         "Fills": [fill("Surface.Elevated")], "CornerRadius": {"Token": "Radius.Md"}, "Strokes": [line("Border")], "ShadowPreset": "Shadow.Md"})
@@ -1031,23 +1042,26 @@ def make_sample(name):
         write(screen.add(unreal.PrismCheckBox, quests, widget_name, below(12)), label_text=quest)
 
     bottom = screen.add(unreal.HorizontalBox, bag_page, slot={"padding": unreal.Margin(0, 16, 0, 0), "horizontal_alignment": unreal.HorizontalAlignment.H_ALIGN_RIGHT})
-    for action, label in (("Menu", "Menu"), ("Equip", "Equip"), ("Drop", "Hold to drop")):
+    for action, label in (("Move", "Move"), ("Menu", "Menu"), ("Equip", "Equip"), ("Drop", "Hold to drop")):
         hint = screen.add(unreal.PrismKeyHint, bottom, slot={"vertical_alignment": MIDDLE, "padding": unreal.Margin(20, 0, 8, 0)}, Source="InputAction")
         hint.set_editor_property("input_action", find(f"{INPUT_FOLDER}/IA_PrismShowcase{action}"))
         screen.text(bottom, label, "Label.Medium", slot={"vertical_alignment": MIDDLE})
     # Its rows come from the page.
     check(unreal.PrismWidgetScripting.add_component_to_widget(screen.blueprint, unreal.PrismMenuComponent, "Bag"), "Could not add the bag's menu")
     return screen.finish(tab_switchers={"Tabs": "TabPages"}, checked_controls=["QuestLantern"], items=[make_item(*values) for values in (
-        ("Old sword", "Sword", 1, "Found near the first lantern. <c color=\"Warning\">Burns</> what fears the light.", False, 31, 20),
+        ("Old sword", "Sword", 1, "Found near the first lantern. <c color=\"Warning\">Burns</> what fears the light.", False, 31, 20, True),
         ("Round shield", "Shield", 1, "Oak and iron. It has stopped worse than wolves.", False, 6, 12),
         ("Lamp oil", "Potion", 5, "Fills a third of the lantern.", False, 0, 0),
         ("Iron lock", "Lock", 1, "Somebody has the key to it.", False, 2, 4),
-        ("Star map", "Star", 1, "<i>New.</> It shows the way when no lantern does.", True, 0, 0),
+        ("Star map", "Star", 1, "<i>New.</> It shows the way when no lantern does.", True, 0, 0, False, True),
         ("Leather bag", "Bag", 1, "Room for five more things.", False, 0, 0),
         ("Red potion", "Heart", 2, "Restores health, and tastes of rust.", False, 0, 0),
         ("Camp flag", "Flag", 1, "Marks a place to come back to.", False, 3, 8),
-        ("Short sword", "Sword", 1, "Light and quick.", False, 18, 41),
-        ("Night oil", "Potion", 3, "Burns <b>blue</>, and draws no moths.", False, 0, 0))])
+        ("Short sword", "Sword", 1, "Light and quick.", False, 18, 41, True),
+        ("Night oil", "Potion", 3, "Burns <b>blue</>, and draws no moths.", False, 0, 0))],
+        chest_items=[make_item(*values) for values in (
+            ("Lamp oil", "Potion", 2, "Fills a third of the lantern."),
+            ("Long sword", "Sword", 1, "Two hands, and some room to swing it.", False, 44, 9, True))])
 
 
 # In the order of the page list.

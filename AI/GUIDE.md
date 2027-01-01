@@ -50,6 +50,7 @@ The plugin's own source is rarely needed: the reference has its comments.
 | short message | node Show Prism Notification (`PrismNotificationLibrary`) |
 | help on hover or focus | component `PrismTooltipComponent` on the widget |
 | what can be done with an item (right click) | component `PrismMenuComponent` on the widget or the whole list; or the node Show Prism Menu (`PrismShowMenuAction`) |
+| carry items between places (bag, chest, weapon slot) | `PrismTileView` with `bAllowDragDrop` on, an item object for every place, also an empty one; On Can Drop (Refuse with a reason), On Item Dropped changes the game's data |
 | what the keys do | `PrismActionBar` for the screen, `PrismKeyHint` for one key |
 | choosing a key | `PrismKeySelector` |
 | waiting | a button's Set Is Loading; `PrismSpinner`; `PrismSkeleton` in place of content |

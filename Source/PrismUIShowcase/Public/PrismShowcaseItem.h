@@ -36,6 +36,14 @@ struct PRISMUISHOWCASE_API FPrismShowcaseItemData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
 	bool bFavorite = false;
 
+	/** Fits into the sample screen's weapon slot. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	bool bWeapon = false;
+
+	/** Cannot be put into the sample screen's chest. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	bool bStaysInBag = false;
+
 	/** Out of 50. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item", meta = (ClampMin = "0", ClampMax = "50"))
 	int32 Damage = 0;
