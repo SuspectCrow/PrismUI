@@ -35,6 +35,9 @@ struct PRISMUI_API FPrismMenuHighlight
 	 */
 	bool TakesPointer(FVector2D PointerPosition);
 
+	/** The menu opens with the pointer here: a row that appears under it does not take the highlight until the pointer moves. */
+	void RestPointer(FVector2D PointerPosition) { LastPointerPosition = PointerPosition; }
+
 	/**
 	 * Reads a key by the navigation config. Tab is read by key, because a config may turn Tab navigation off. Without this a
 	 * menu would let Tab move the focus to its rows one by one and then out of the open menu.

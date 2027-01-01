@@ -4,6 +4,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "PrismUISettings.generated.h"
 
+class UInputAction;
 class UInputMappingContext;
 class UPrismKeyGlyphs;
 class UPrismTheme;
@@ -56,6 +57,21 @@ public:
 	 */
 	UPROPERTY(Config, EditAnywhere, Category = "Dialog")
 	int32 DialogZOrder = 1000;
+
+	/**
+	 * The viewport layer of an open Prism Menu: above dialogs and notifications, and below Prism tooltips (10000 by
+	 * default), which say why one of its rows cannot be chosen. Each submenu goes one above its menu.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Menu")
+	int32 MenuZOrder = 9000;
+
+	/**
+	 * The Input Action that opens the menu of the focused widget (Prism Menu component), usually on the gamepad's top face
+	 * button. Its keys come from the player's mapping contexts, such as the UI Mapping Context. The keyboard's Menu key and
+	 * Shift+F10 open it too, without an action.
+	 */
+	UPROPERTY(Config, EditAnywhere, Category = "Menu")
+	TSoftObjectPtr<UInputAction> MenuAction;
 
 	/**
 	 * The viewport layer of notifications when no Prism Toast Host is on screen: above dialogs and below Prism tooltips

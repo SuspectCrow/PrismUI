@@ -12,6 +12,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Styles/PrismBuiltInStyles.h"
 #include "Styles/PrismDialogStyle.h"
+#include "Styles/PrismMenuStyle.h"
 #include "Styles/PrismSectionStyle.h"
 #include "Styles/PrismSelectStyle.h"
 #include "Styles/PrismStyleAsset.h"
@@ -234,6 +235,11 @@ TArray<FName> UPrismThemeLibrary::GetSectionStyleOptions()
 TArray<FName> UPrismThemeLibrary::GetDialogStyleOptions()
 {
 	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismDialogStyle::StaticClass());
+}
+
+TArray<FName> UPrismThemeLibrary::GetMenuStyleOptions()
+{
+	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismMenuStyle::StaticClass());
 }
 
 FPrismInteractiveLook UPrismThemeLibrary::GetBuiltInButtonLook(EPrismButtonVariant Variant)

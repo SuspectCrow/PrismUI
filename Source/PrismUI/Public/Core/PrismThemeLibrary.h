@@ -141,4 +141,7 @@ public:
 
 	UFUNCTION()
 	static TArray<FName> GetDialogStyleOptions();
+
+	UFUNCTION()
+	static TArray<FName> GetMenuStyleOptions();
 };

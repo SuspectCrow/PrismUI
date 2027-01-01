@@ -11,6 +11,7 @@
 #include "Styles/PrismKeyHintStyle.h"
 #include "Styles/PrismKeySelectorStyle.h"
 #include "Styles/PrismLayeredBarStyle.h"
+#include "Styles/PrismMenuStyle.h"
 #include "Styles/PrismProgressBarStyle.h"
 #include "Styles/PrismScrollStyle.h"
 #include "Styles/PrismSectionStyle.h"
@@ -131,6 +132,11 @@ UPrismKeySelectorStyleFactory::UPrismKeySelectorStyleFactory()
 UPrismLayeredBarStyleFactory::UPrismLayeredBarStyleFactory()
 {
 	SupportedClass = UPrismLayeredBarStyle::StaticClass();
+}
+
+UPrismMenuStyleFactory::UPrismMenuStyleFactory()
+{
+	SupportedClass = UPrismMenuStyle::StaticClass();
 }
 
 UPrismProgressBarStyleFactory::UPrismProgressBarStyleFactory()

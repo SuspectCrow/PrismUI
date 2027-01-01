@@ -8,6 +8,7 @@
 #include "Sound/SoundBase.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismGradientPreset.h"
+#include "Styles/PrismMenuStyle.h"
 #include "Styles/PrismSectionStyle.h"
 #include "Styles/PrismSelectStyle.h"
 #include "Styles/PrismStyleAsset.h"
@@ -151,6 +152,8 @@ namespace PrismTokenKindPrivate
 				&HasStyle<UPrismTooltipStyle>, &DescribeStyle, false },
 			{ TEXT("GetDialogStyleOptions"), &FLibrary::GetDialogStyleOptions, LOCTEXT("DialogStyleKind", "dialog style"),
 				&HasStyle<UPrismDialogStyle>, &DescribeStyle, false },
+			{ TEXT("GetMenuStyleOptions"), &FLibrary::GetMenuStyleOptions, LOCTEXT("MenuStyleKind", "menu style"),
+				&HasStyle<UPrismMenuStyle>, &DescribeStyle, false },
 		};
 		return Kinds;
 	}

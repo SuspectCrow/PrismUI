@@ -98,6 +98,15 @@ public:
 };
 
 UCLASS()
+class UPrismMenuStyleFactory : public UPrismAssetFactory
+{
+	GENERATED_BODY()
+
+public:
+	UPrismMenuStyleFactory();
+};
+
+UCLASS()
 class UPrismProgressBarStyleFactory : public UPrismAssetFactory
 {
 	GENERATED_BODY()

@@ -36,7 +36,9 @@ public class PrismUIEditor : ModuleRules
 			"InputCore",
 			"ApplicationCore",
 			"UMGEditor",
-			"CommonUI"
+			"CommonUI",
+			// The test of the menu gives a player the key that opens one.
+			"EnhancedInput"
 		});
 	}
 }
