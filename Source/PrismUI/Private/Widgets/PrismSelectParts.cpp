@@ -1,7 +1,6 @@
 #include "Widgets/PrismSelectParts.h"
 
 #include "Blueprint/WidgetTree.h"
-#include "CommonInputSubsystem.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/SizeBox.h"
@@ -9,7 +8,6 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Core/PrismSounds.h"
 #include "Core/PrismTheme.h"
-#include "Framework/Application/SlateApplication.h"
 #include "Slate/SPrismTextInput.h"
 #include "Widgets/PrismIcon.h"
 #include "Widgets/PrismIndicator.h"
@@ -402,7 +400,7 @@ void UPrismSelectMenu::SetItems(const TArray<UObject*>& InItems, float EntryHeig
 	// The highlight stays on its item while the search narrows the list, and moves to the first one when its item
 	// is filtered out, so Enter always has something to choose.
 	UObject* ToHighlight = InItems.Contains(Highlighted) ? Highlighted : (InItems.IsEmpty() ? nullptr : InItems[0]);
-	HighlightCause = EFocusCause::SetDirectly;
+	Highlight.Cause = EFocusCause::SetDirectly;
 	if (ToHighlight)
 	{
 		List->SetSelectedItem(ToHighlight);
@@ -449,7 +447,7 @@ void UPrismSelectMenu::PrepareForOpen(UObject* ItemToHighlight)
 	}
 	const TArray<UObject*>& Items = List->GetListItems();
 	UObject* ToHighlight = Items.Contains(ItemToHighlight) ? ItemToHighlight : (Items.IsEmpty() ? nullptr : Items[0]);
-	HighlightCause = EFocusCause::SetDirectly;
+	Highlight.Cause = EFocusCause::SetDirectly;
 	if (ToHighlight)
 	{
 		List->SetSelectedItem(ToHighlight);
@@ -480,9 +478,7 @@ void UPrismSelectMenu::RefreshEntries()
 
 void UPrismSelectMenu::HighlightUnderPointer(UObject* Item, FVector2D PointerPosition)
 {
-	const bool bMoved = !PointerPosition.Equals(LastPointerPosition, 0.5);
-	LastPointerPosition = PointerPosition;
-	if (bMoved || HighlightCause == EFocusCause::Mouse)
+	if (Highlight.TakesPointer(PointerPosition))
 	{
 		HighlightItem(Item);
 	}
@@ -492,7 +488,7 @@ void UPrismSelectMenu::HighlightItem(UObject* Item)
 {
 	if (List && Item && List->GetIndexForItem(Item) != INDEX_NONE && List->GetSelectedItem() != Item)
 	{
-		HighlightCause = EFocusCause::Mouse;
+		Highlight.Cause = EFocusCause::Mouse;
 		List->SetSelectedItem(Item);
 		PlayHighlightSound();
 	}
@@ -528,7 +524,7 @@ void UPrismSelectMenu::MoveHighlight(int32 Direction, bool bWrap)
 	{
 		Next = bWrap ? (Current + Direction + Count) % Count : FMath::Clamp(Current + Direction, 0, Count - 1);
 	}
-	HighlightCause = EFocusCause::Navigation;
+	Highlight.Cause = EFocusCause::Navigation;
 	List->SetSelectedIndex(Next);
 	ScrollRowIntoView(Next);
 	if (Next != Current)
@@ -595,45 +591,45 @@ void UPrismSelectMenu::CloseAndRefocusHeader()
 FReply UPrismSelectMenu::NativeOnPreviewKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	// Handled before the search field or the list sees the key, so the same keys work wherever focus is inside.
-	const FSlateApplication& SlateApp = FSlateApplication::Get();
-	const EUINavigation Direction = SlateApp.GetNavigationDirectionFromKey(InKeyEvent);
-	if (Direction == EUINavigation::Up || Direction == EUINavigation::Down)
-	{
-		MoveHighlight(Direction == EUINavigation::Up ? -1 : 1);
-		return FReply::Handled();
-	}
-	// Tab would move focus to the rows one by one and then out of the open dropdown; here it moves the highlight
-	// like Down (Shift+Tab like Up) and goes round at the ends. Checked by key, because a navigation config may turn
-	// Tab navigation off.
-	if (InKeyEvent.GetKey() == EKeys::Tab)
-	{
-		MoveHighlight(InKeyEvent.IsShiftDown() ? -1 : 1, /*bWrap*/ true);
-		return FReply::Handled();
-	}
-
-	UPrismSelect* Owner = OwnerSelect.Get();
-	const EUINavigationAction Action = SlateApp.GetNavigationActionFromKey(InKeyEvent);
 	// Space is an accept key too, but in the search field it is a character.
 	const bool bTyping = Search && Search->GetSlateTextInput().IsValid() && Search->GetSlateTextInput()->IsTextFocused();
-	if (Owner && Action == EUINavigationAction::Accept && !(bTyping && InKeyEvent.GetKey() == EKeys::SpaceBar))
+	switch (FPrismMenuHighlight::ReadKey(InKeyEvent))
 	{
-		AcceptHighlighted();
+	case EPrismMenuKey::Up:
+		MoveHighlight(-1);
 		return FReply::Handled();
-	}
-	if (Owner && Action == EUINavigationAction::Back)
-	{
-		CloseAndRefocusHeader();
+	case EPrismMenuKey::Down:
+		MoveHighlight(1);
 		return FReply::Handled();
+	case EPrismMenuKey::Previous:
+		MoveHighlight(-1, /*bWrap*/ true);
+		return FReply::Handled();
+	case EPrismMenuKey::Next:
+		MoveHighlight(1, /*bWrap*/ true);
+		return FReply::Handled();
+	case EPrismMenuKey::Accept:
+		if (OwnerSelect.IsValid() && !(bTyping && InKeyEvent.GetKey() == EKeys::SpaceBar))
+		{
+			AcceptHighlighted();
+			return FReply::Handled();
+		}
+		break;
+	case EPrismMenuKey::Back:
+		if (OwnerSelect.IsValid())
+		{
+			CloseAndRefocusHeader();
+			return FReply::Handled();
+		}
+		break;
+	default:
+		break;
 	}
 	return Super::NativeOnPreviewKeyDown(InGeometry, InKeyEvent);
 }
 
 FReply UPrismSelectMenu::NativeOnPreviewMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-	// CommonUI sends the gamepad's accept button as a click at the focused widget's centre, before key handling.
-	// Here that is the search field or the middle of the list, not the highlighted row, so it is taken as accept.
-	const UCommonInputSubsystem* Input = UCommonInputSubsystem::Get(GetOwningLocalPlayer());
-	if (Input && Input->GetIsGamepadSimulatedClick())
+	if (FPrismMenuHighlight::IsGamepadAccept(*this))
 	{
 		AcceptHighlighted();
 		return FReply::Handled();

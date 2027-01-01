@@ -4,6 +4,7 @@
 #include "Blueprint/IUserObjectListEntry.h"
 #include "Blueprint/UserWidget.h"
 #include "Widgets/PrismListView.h"
+#include "Widgets/PrismMenuHighlight.h"
 #include "Components/MenuAnchor.h"
 #include "Styles/PrismScrollStyle.h"
 #include "Core/PrismMotion.h"
@@ -195,7 +196,7 @@ public:
 	void HighlightUnderPointer(UObject* Item, FVector2D PointerPosition);
 
 	/** What moved the highlight last. Navigation for the keys; set by code when the dropdown opens or its rows change. */
-	EFocusCause GetHighlightCause() const { return HighlightCause; }
+	EFocusCause GetHighlightCause() const { return Highlight.Cause; }
 
 	/** The widget that keeps keyboard focus while the dropdown is open: the search field, or the list. */
 	UWidget* GetKeyTarget() const;
@@ -254,10 +255,7 @@ protected:
 	/** How many rows fit in the list's height, a fraction when the last one is cut. Set with the items. */
 	float VisibleRows = 0.f;
 
-	EFocusCause HighlightCause = EFocusCause::SetDirectly;
-
-	/** Where the pointer was at its last event on a row. */
-	FVector2D LastPointerPosition = FVector2D(-UE_BIG_NUMBER);
+	FPrismMenuHighlight Highlight;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UPrismSelectList> List;
