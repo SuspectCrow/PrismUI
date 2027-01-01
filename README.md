@@ -92,7 +92,9 @@ namespace and key, that one is shown.
 
 ## Development
 
-The automation tests are named `PrismUI.*`. `Tools/Python` has the scripts that make the plugin's own materials, textures,
+The automation tests are named `PrismUI.*`. Those that draw need a renderer (`-RenderOffScreen`, not `-nullrhi`): among them the picture tests,
+which compare the showcase with `Tests/Pictures`. After a change made on purpose, run them with `-PrismAcceptPictures` and commit the new
+pictures. `Tools/Python` has the scripts that make the plugin's own materials, textures,
 sounds, themes and showcase; run them with the editor's Python (`UnrealEditor-Cmd.exe <project> -run=pythonscript -script=<file>`).
 Comments that name `Tools/Scripts` mean helper scripts of the project the plugin is developed in; they are not here.
 

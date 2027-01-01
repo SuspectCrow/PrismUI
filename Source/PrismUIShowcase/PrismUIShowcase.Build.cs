@@ -22,7 +22,12 @@ public class PrismUIShowcase : ModuleRules
 			"EnhancedInput",
 			// CommonUI's action binding types (FUIActionTag) are gameplay tags.
 			"GameplayTags",
+			"ImageCore",
 			"InputCore",
+			// The picture tests: the plugin's folder, drawing off screen and reading back.
+			"Projects",
+			"RenderCore",
+			"RHI",
 			"Slate",
 			"SlateCore"
 		});

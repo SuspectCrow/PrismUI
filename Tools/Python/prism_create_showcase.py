@@ -342,7 +342,8 @@ class Screen:
         panel = self.add(unreal.PrismShape, parent, slot=slot, ContentPaddingTokens=every_side("Spacing.4"), Appearance={
             "Fills": [fill("Surface")], "CornerRadius": {"Token": "Radius.Lg"}, "Strokes": [line("Border")]})
         column = self.add(unreal.VerticalBox, panel)
-        self.text(column, title, "Label.Large", slot=below(GAP))
+        # It goes on below: at 150% text a long title is wider than a narrow card.
+        self.text(column, title, "Label.Large", slot=below(GAP)).set_editor_property("auto_wrap_text", True)
         return column
 
     def cards(self, parent, *titles):
