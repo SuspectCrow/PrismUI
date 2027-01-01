@@ -38,3 +38,8 @@ Source: https://nullprogram.com/blog/2018/07/31/
 
 Used in: `Content/Sounds/`. By Kenney (https://www.kenney.nl), Creative Commons Zero (CC0).
 The pack's own licence text is in `Content/Sounds/KenneyInterfaceSounds-License.txt`.
+
+## Kenney Game Icons and Board Game Icons
+
+Used in: `Content/Showcase/Icons/`. By Kenney (https://www.kenney.nl), Creative Commons Zero (CC0).
+The licence texts of the two packs are beside the icons.

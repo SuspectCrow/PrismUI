@@ -70,6 +70,11 @@ You need a C++ project, because the plugin is built from source.
 The plugin has no input actions of its own. For Accept and Back keys, make an Input Mapping Context and set it as
 **UI Mapping Context** in the same settings page. Key icons come from a **Prism Key Glyphs** asset; without one, key names are shown.
 
+## See it all
+
+Open `/PrismUI/Showcase/L_PrismShowcase` and press **Play**: the widgets on one screen, with the theme, the text size and reduced motion to
+change on top. So far it has the pages Foundations and Buttons. It is not part of a Shipping build.
+
 ## Documentation
 
 - [`AI/GUIDE.md`](AI/GUIDE.md): which widget to use, the rules and common mistakes. Written for AI agents, useful for people.
@@ -87,7 +92,7 @@ namespace and key, that one is shown.
 ## Development
 
 The automation tests are named `PrismUI.*`. `Tools/Python` has the scripts that make the plugin's own materials, textures,
-sounds and themes; run them with the editor's Python (`UnrealEditor-Cmd.exe <project> -run=pythonscript -script=<file>`).
+sounds, themes and showcase; run them with the editor's Python (`UnrealEditor-Cmd.exe <project> -run=pythonscript -script=<file>`).
 Comments that name `Tools/Scripts` mean helper scripts of the project the plugin is developed in; they are not here.
 
 ## License

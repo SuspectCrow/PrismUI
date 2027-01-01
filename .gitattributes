@@ -1,4 +1,5 @@
 * text=auto
 *.uasset binary
+*.umap binary
 # Lines are only added to a translation history, so the lines of both sides are kept.
 *.history.jsonl text eol=lf merge=union

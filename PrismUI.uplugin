@@ -30,6 +30,11 @@
 			"LoadingPhase": "PreDefault"
 		},
 		{
+			"Name": "PrismUIShowcase",
+			"Type": "DeveloperTool",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "PrismUIEditor",
 			"Type": "Editor",
 			"LoadingPhase": "Default"
