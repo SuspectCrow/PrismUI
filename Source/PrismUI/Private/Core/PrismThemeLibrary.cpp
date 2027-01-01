@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Styles/PrismBuiltInStyles.h"
+#include "Styles/PrismCarouselStyle.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismMenuStyle.h"
 #include "Styles/PrismSectionStyle.h"
@@ -240,6 +241,11 @@ TArray<FName> UPrismThemeLibrary::GetDialogStyleOptions()
 TArray<FName> UPrismThemeLibrary::GetMenuStyleOptions()
 {
 	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismMenuStyle::StaticClass());
+}
+
+TArray<FName> UPrismThemeLibrary::GetCarouselStyleOptions()
+{
+	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismCarouselStyle::StaticClass());
 }
 
 FPrismInteractiveLook UPrismThemeLibrary::GetBuiltInButtonLook(EPrismButtonVariant Variant)

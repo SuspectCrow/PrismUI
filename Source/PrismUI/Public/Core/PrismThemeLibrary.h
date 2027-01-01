@@ -144,4 +144,7 @@ public:
 
 	UFUNCTION()
 	static TArray<FName> GetMenuStyleOptions();
+
+	UFUNCTION()
+	static TArray<FName> GetCarouselStyleOptions();
 };

@@ -242,6 +242,15 @@ public:
 };
 
 UCLASS()
+class UPrismCarouselStyleFactory : public UPrismAssetFactory
+{
+	GENERATED_BODY()
+
+public:
+	UPrismCarouselStyleFactory();
+};
+
+UCLASS()
 class UPrismSliderStyleFactory : public UPrismAssetFactory
 {
 	GENERATED_BODY()

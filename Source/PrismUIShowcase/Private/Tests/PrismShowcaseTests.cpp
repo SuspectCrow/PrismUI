@@ -18,6 +18,7 @@
 #include "UObject/UObjectIterator.h"
 #include "Widgets/PrismActionBar.h"
 #include "Widgets/PrismButton.h"
+#include "Widgets/PrismCarousel.h"
 #include "Widgets/PrismDialog.h"
 #include "Widgets/PrismListView.h"
 #include "Widgets/PrismLoadingFill.h"
@@ -475,6 +476,100 @@ bool FPrismShowcaseBagMenuTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Drop is chosen"), !Menu->IsMenuOpen() && Shield->IsEmpty());
 	TestTrue(TEXT("The focus is back on the bag"), Game.GetFocused() == BagFocus);
 	Showcase->RemoveFromParent();
+	return true;
+}
+
+// A menu beside a carousel, each time from the menu to the last page and back with one device only.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismShowcaseCarouselTest, "PrismUI.Showcase.CarouselBesideMenu", PrismShowcaseTests::Flags | EAutomationTestFlags::NonNullRHI)
+
+bool FPrismShowcaseCarouselTest::RunTest(const FString& Parameters)
+{
+	PrismTests::FScreenGame Game;
+	UClass* Class = LoadClass<UPrismShowcase>(nullptr, PrismShowcaseTests::ShowcasePath);
+	TStrongObjectPtr<UPrismShowcase> Showcase(Class ? CreateWidget<UPrismShowcase>(Game.Controller, Class) : nullptr);
+	if (!TestNotNull(TEXT("The showcase loads"), Showcase.Get()))
+	{
+		return false;
+	}
+	Showcase->AddToViewport();
+	Showcase->ShowPage(Showcase->Pages.IndexOfByPredicate([](const FPrismShowcasePageEntry& Entry) { return Entry.Name.ToString() == TEXT("Carousel"); }));
+	const UUserWidget* Page = Showcase->GetPage();
+	UPrismCarousel* News = Page ? Page->WidgetTree->FindWidget<UPrismCarousel>(TEXT("News")) : nullptr;
+	if (!TestNotNull(TEXT("The page has its carousel"), News))
+	{
+		return false;
+	}
+	const auto GetButton = [Page](const TCHAR* Name) { return Page->WidgetTree->FindWidget<UPrismButton>(Name); };
+	const auto GetMiddle = [](const UWidget* Widget)
+	{
+		return FVector2D(Widget->GetCachedGeometry().GetAbsolutePositionAtCoordinates(FVector2f(0.5f, 0.5f)));
+	};
+	// Real time: the pages need some to arrive.
+	const auto Wait = [&Game]()
+	{
+		constexpr double Seconds = 0.4;
+		for (const double End = FPlatformTime::Seconds() + Seconds; FPlatformTime::Seconds() < End;)
+		{
+			FPlatformProcess::Sleep(0.01f);
+			Game.Tick();
+		}
+	};
+	Wait();
+
+	int32 Clicks = 0;
+	GetButton(TEXT("TeamOpen"))->OnClicked().AddLambda([&Clicks]() { ++Clicks; });
+
+	struct FKeys
+	{
+		const TCHAR* Device;
+		FKey Left;
+		FKey Right;
+		FKey Accept;
+	};
+	for (const FKeys& Keys : { FKeys{ TEXT("Keyboard"), EKeys::Left, EKeys::Right, EKeys::Enter }, FKeys{ TEXT("Gamepad"), EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_FaceButton_Bottom } })
+	{
+		const FString Device = Keys.Device;
+		const int32 ClicksBefore = Clicks;
+		GetButton(TEXT("MenuSettings"))->SetFocus();
+		Wait();
+		for (const TCHAR* Stop : { TEXT("HarborOpen"), TEXT("ShadowOpen"), TEXT("ShadowTry"), TEXT(""), TEXT("TeamOpen") })
+		{
+			Game.Press(Keys.Right);
+			Wait();
+			const UPrismButton* Button = *Stop ? GetButton(Stop) : nullptr;
+			TestTrue(FString::Printf(TEXT("%s, right: the focus comes to '%s'"), *Device, Stop), Button ? Button->HasFocusedDescendants() || Button->HasAnyUserFocus() : News->HasAnyUserFocus());
+		}
+		// CommonUI turns accept into a click where the cursor is, which a game moves to what has the focus.
+		Game.PointAt(GetMiddle(GetButton(TEXT("TeamOpen"))));
+		Game.Press(Keys.Accept);
+		TestEqual(Device + TEXT(": the button on the page is pressed"), Clicks, ClicksBefore + 1);
+		for (int32 Step = 0; Step < 5; ++Step)
+		{
+			Game.Press(Keys.Left);
+			Wait();
+		}
+		TestEqual(Device + TEXT(", left: back to the first page"), News->GetActivePage(), 0);
+		bool bOnMenu = false;
+		for (const TCHAR* Name : { TEXT("MenuContinue"), TEXT("MenuNewgame"), TEXT("MenuSettings"), TEXT("MenuQuit") })
+		{
+			const UPrismButton* Button = GetButton(Name);
+			bOnMenu |= Button && (Button->HasAnyUserFocus() || Button->HasFocusedDescendants());
+		}
+		TestTrue(Device + TEXT(", left once more: the focus is on the menu again"), bOnMenu);
+	}
+
+	// The mouse: pages beside the active one come to the front when they are clicked.
+	const int32 ClicksBefore = Clicks;
+	for (int32 Step = 0; Step < 3; ++Step)
+	{
+		const FGeometry Area = News->GetCachedGeometry();
+		Game.Click(FVector2D(Area.LocalToAbsolute(FVector2f(Area.GetLocalSize().X - 20.f, Area.GetLocalSize().Y * 0.75f))), EKeys::LeftMouseButton);
+		Wait();
+	}
+	TestEqual(TEXT("Mouse: three clicks on the next page end on the last one"), News->GetActivePage(), 3);
+	Game.Click(GetMiddle(GetButton(TEXT("TeamOpen"))), EKeys::LeftMouseButton);
+	TestEqual(TEXT("Mouse: the button on the page is pressed"), Clicks, ClicksBefore + 1);
+	TestFalse(TEXT("The player turned pages: they no longer change by themselves"), News->IsAutoAdvancing());
 	return true;
 }
 

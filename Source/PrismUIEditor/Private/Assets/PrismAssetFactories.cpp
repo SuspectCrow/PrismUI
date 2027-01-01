@@ -6,6 +6,7 @@
 #include "Core/PrismTheme.h"
 #include "Kismet2/SClassPickerDialog.h"
 #include "Styles/PrismBadgeStyle.h"
+#include "Styles/PrismCarouselStyle.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismKeyGlyphs.h"
 #include "Styles/PrismKeyHintStyle.h"
@@ -212,6 +213,11 @@ UPrismInteractiveStyleFactory::UPrismInteractiveStyleFactory()
 UPrismButtonStyleFactory::UPrismButtonStyleFactory()
 {
 	SupportedClass = UPrismButtonStyle::StaticClass();
+}
+
+UPrismCarouselStyleFactory::UPrismCarouselStyleFactory()
+{
+	SupportedClass = UPrismCarouselStyle::StaticClass();
 }
 
 UPrismSliderStyleFactory::UPrismSliderStyleFactory()

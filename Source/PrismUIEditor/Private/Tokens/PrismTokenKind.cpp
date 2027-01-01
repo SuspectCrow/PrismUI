@@ -6,6 +6,7 @@
 #include "Core/PrismThemeRegistry.h"
 #include "Engine/Font.h"
 #include "Sound/SoundBase.h"
+#include "Styles/PrismCarouselStyle.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismGradientPreset.h"
 #include "Styles/PrismMenuStyle.h"
@@ -154,6 +155,8 @@ namespace PrismTokenKindPrivate
 				&HasStyle<UPrismDialogStyle>, &DescribeStyle, false },
 			{ TEXT("GetMenuStyleOptions"), &FLibrary::GetMenuStyleOptions, LOCTEXT("MenuStyleKind", "menu style"),
 				&HasStyle<UPrismMenuStyle>, &DescribeStyle, false },
+			{ TEXT("GetCarouselStyleOptions"), &FLibrary::GetCarouselStyleOptions, LOCTEXT("CarouselStyleKind", "carousel style"),
+				&HasStyle<UPrismCarouselStyle>, &DescribeStyle, false },
 		};
 		return Kinds;
 	}

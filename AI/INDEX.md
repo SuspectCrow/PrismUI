@@ -11,6 +11,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismBadge: A small mark on something that has news: how many (unread messages, new items) or just a dot.
 - PrismButton: A button drawn by Prism and driven by CommonUI.
 - PrismButtonBase: What every clickable Prism control shares: it is a CommonUI button (input routing, focus, navigation, input actions, selection, button groups, sounds), it works without a Blueprint by building its own widget tree, it turns CommonUI's hover, press, focus, selection and enabled state into one set of Prism states, and it follows the theme.
+- PrismCarousel: Pages in one place, one in front at a time: news on a main menu, a character or a map to choose, "how to play".
 - PrismCheckBox: A check box: an independent on/off choice.
 - PrismDialog: A dialog: a title, a body in rich text (theme tags work) and a row of buttons over a darkened screen.
 - PrismIcon: An icon of the theme, by its name in the theme's Icons list: change the theme and the icon follows.
@@ -61,6 +62,7 @@ Each name is a page: `Reference/<name>.md`.
 
 - PrismBadgeStyle: A Prism Badge design as an asset, to share between badges.
 - PrismButtonStyle: Everything that makes up a button's design: its looks per state, its label's text style and its measurements.
+- PrismCarouselStyle: A shared design for Prism Carousels: assign it to many and edit it once.
 - PrismDialogStyle: A shared design for Prism Dialogs: assign it to many and edit it once.
 - PrismGradientPreset: A gradient's colours, shared: the stops and how they blend.
 - PrismInteractiveStyle: The looks of something interactive: a resting look and what hover, press, focus, selection and the other states change.
@@ -112,6 +114,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismBarMarker: A marker whose place on the bar the game sets by name (Set Marker Value): the stamina an action needs, a threshold.
 - PrismBarMarkerLook: How a marker line across a Prism Layered Bar looks.
 - PrismButtonSounds: The sounds of a clickable control, as sound tokens of the theme (Sound.*).
+- PrismCarouselLook: The design of a Prism Carousel: how its pages move, the two arrows and the position dots.
 - PrismColor: A colour that is either a theme token or a fixed value.
 - PrismColorAdjust: Changes the colours a shape already has instead of naming new ones: lighter, darker, greyer, another hue, or mixed toward a colour.
 - PrismCornerRadius: Corner radii.

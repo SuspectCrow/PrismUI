@@ -363,7 +363,7 @@ IMPLEMENT_COMPLEX_AUTOMATION_TEST(FPrismShowcasePicturesTest, "PrismUI.Showcase.
 
 void FPrismShowcasePicturesTest::GetTests(TArray<FString>& OutBeautifiedNames, TArray<FString>& OutTestCommands) const
 {
-	for (const TCHAR* Page : { TEXT("Foundations"), TEXT("Shapes"), TEXT("Text"), TEXT("Buttons"), TEXT("Inputs"), TEXT("Lists"), TEXT("Status"), TEXT("Overlays"), TEXT("Sample") })
+	for (const TCHAR* Page : { TEXT("Foundations"), TEXT("Shapes"), TEXT("Text"), TEXT("Buttons"), TEXT("Inputs"), TEXT("Lists"), TEXT("Status"), TEXT("Overlays"), TEXT("Carousel"), TEXT("Sample") })
 	{
 		OutBeautifiedNames.Add(Page);
 		OutTestCommands.Add(Page);

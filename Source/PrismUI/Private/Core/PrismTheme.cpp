@@ -410,7 +410,7 @@ UPrismTheme* UPrismTheme::GetBuiltInTheme()
 	// The style assets that come with the plugin (Tools/Python/prism_create_theme_styles.py). They look as the widgets do
 	// without them; what they give is a name another theme can fill with a shape of its own.
 	for (const TCHAR* Name : { TEXT("Button.Primary"), TEXT("Button.Secondary"), TEXT("Button.Outline"), TEXT("Button.Ghost"), TEXT("Button.Danger"), TEXT("Button.Tab"),
-		TEXT("Select.Default"), TEXT("Section.Default"), TEXT("Dialog.Default"), TEXT("Menu.Default") })
+		TEXT("Select.Default"), TEXT("Section.Default"), TEXT("Dialog.Default"), TEXT("Menu.Default"), TEXT("Carousel.Default") })
 	{
 		const FString AssetName = TEXT("UI_Prism") + FString(Name).Replace(TEXT("."), TEXT(""));
 		Theme->Styles.Add(FName(Name), TSoftObjectPtr<UPrismStyleAsset>(FSoftObjectPath(FString::Printf(TEXT("/PrismUI/Styles/%s.%s"), *AssetName, *AssetName))));

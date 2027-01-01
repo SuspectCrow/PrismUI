@@ -1,30 +1,8 @@
 #include "Slate/SPrismScrollBox.h"
 
+#include "Slate/PrismFocusable.h"
 #include "Types/NavigationMetaData.h"
 #include "Widgets/Layout/SSpacer.h"
-
-namespace SPrismScrollBoxPrivate
-{
-	/** Adds the widgets under the widget that can take focus, in tree order. What is inside one of them is its own. */
-	void CollectFocusable(const TSharedRef<SWidget>& Widget, TArray<TSharedRef<SWidget>>& OutWidgets)
-	{
-		FChildren* Children = Widget->GetChildren();
-		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
-		{
-			const TSharedRef<SWidget> Child = Children->GetChildAt(Index);
-			if (!Child->GetVisibility().IsVisible() || !Child->IsEnabled())
-			{
-				continue;
-			}
-			if (Child->SupportsKeyboardFocus())
-			{
-				OutWidgets.Add(Child);
-				continue;
-			}
-			CollectFocusable(Child, OutWidgets);
-		}
-	}
-}
 
 void SPrismScrollBox::Construct(const SScrollBox::FArguments& InArgs)
 {
@@ -194,10 +172,8 @@ int32 SPrismScrollBox::GetStepAlongScroll(EUINavigation Direction) const
 
 TSharedPtr<SWidget> SPrismScrollBox::FindNextAlongScroll(const FGeometry& MyGeometry, int32 UserIndex, int32 Step, bool& bOutFocusInside) const
 {
-	using namespace SPrismScrollBoxPrivate;
-
 	TArray<TSharedRef<SWidget>> Candidates;
-	CollectFocusable(ScrollPanel.ToSharedRef(), Candidates);
+	PrismFocusable::Collect(ScrollPanel.ToSharedRef(), Candidates);
 	const TSharedRef<SWidget>* Focused = Candidates.FindByPredicate([UserIndex](const TSharedRef<SWidget>& Each)
 	{
 		return Each->HasUserFocus(UserIndex).IsSet() || Each->HasUserFocusedDescendants(UserIndex);

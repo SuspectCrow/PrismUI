@@ -919,6 +919,57 @@ def make_overlays(name):
                [answer("Revert", "Revert ({Seconds})", cancel=True), answer("Keep", "Keep", "Primary")], 10.0)])
 
 
+def add_slide(screen, carousel, name, colors, icon, title, text, buttons=()):
+    """A page of a carousel: a colored card with a title, a line of text and its buttons. buttons: (label, name, settings)."""
+    card = screen.add(unreal.PrismShape, carousel, name, ContentPaddingTokens=every_side("Spacing.6"), ContentVerticalAlignment="VAlign_Bottom", Appearance={
+        "CornerRadius": {"Token": "Radius.Lg"}, "Fills": [{"Type": "LinearGradient", "Angle": 140, "Stops": [stop(0, colors[0]), stop(1, colors[1])]}]})
+    column = screen.add(unreal.VerticalBox, card)
+    screen.icon(column, icon, "Icon.Xl", "On.Primary", {"horizontal_alignment": LEFT, "padding": unreal.Margin(0, 0, 0, 12)})
+    screen.text(column, title, "Heading.Medium", "On.Primary", below(4))
+    screen.text(column, text, "Body.Medium", "On.Primary").set_editor_property("auto_wrap_text", True)
+    if buttons:
+        row = screen.add(unreal.HorizontalBox, column, slot={"padding": unreal.Margin(0, 16, 0, 0)})
+        for label, button_name, values in buttons:
+            screen.button(row, label, button_name, {"padding": unreal.Margin(0, 0, 8, 0)}, **values)
+
+
+def make_carousel(name):
+    screen = Screen(name, unreal.PrismShowcasePage)
+    page = screen.add(unreal.VerticalBox, name="Cards")
+    ground = screen.add(unreal.PrismShape, page, "Ground", below(GAP), ContentPaddingTokens=every_side("Spacing.6"), Appearance={
+        "Fills": [{"Type": "LinearGradient", "Angle": 160, "Stops": [stop(0, "Surface.Elevated"), stop(0.6, "Background")]}],
+        "CornerRadius": {"Token": "Radius.Lg"}, "Strokes": [line("Border")]})
+    home = screen.add(unreal.HorizontalBox, ground)
+    menu = screen.add(unreal.VerticalBox, home, slot={"padding": unreal.Margin(0, 0, 24, 0), "vertical_alignment": MIDDLE})
+    for label, variant in (("Continue", "Primary"), ("New game", "Secondary"), ("Settings", "Secondary"), ("Quit", "Ghost")):
+        box = screen.add(unreal.SizeBox, menu, slot=below(8), MinDesiredWidth=200, bOverride_MinDesiredWidth=True)
+        screen.button(box, label, f"Menu{label.replace(' ', '')}", Variant=variant, ControlSize="Large")
+    column = screen.add(unreal.VerticalBox, home, slot={"size": share(1.0)})
+    news = screen.add(unreal.PrismCarousel, screen.box(column, 400), "News", Peek=64, AutoAdvance=8, StyleName="Carousel.Default")
+    add_slide(screen, news, "SlideHarbor", ("Primary.Pressed", "Accent"), "Flag", "A new map: the harbor", "When the lighthouse goes out, so does everything else.",
+              (("See the map", "HarborOpen", {"Variant": "Secondary"}),))
+    add_slide(screen, news, "SlideShadow", ("Accent", "Primary.Pressed"), "Star", "A shadow among us", "A new character with three new abilities.",
+              (("Abilities", "ShadowOpen", {"Variant": "Secondary"}), ("Try it", "ShadowTry", {"Variant": "Secondary"})))
+    add_slide(screen, news, "SlideHint", ("Secondary.Pressed", "Primary.Pressed"), "Info", "Did you know?", "Oil burns faster while you run. Nothing to press here: the page itself has the focus.")
+    add_slide(screen, news, "SlideTeam", ("Primary", "Primary.Pressed"), "Heart", "Team of the week", "Four players, one life, 61 minutes.", (("Watch", "TeamOpen", {"Variant": "Secondary"}),))
+    screen.note(column, "Pages change by themselves until you turn one. Left and right go through a page's buttons first, then turn it")
+
+    for column, carousel_name, slides, note, values in zip(
+            screen.cards(page, ("Wrap", 1), ("Without arrows", 1)), ("Ring", "Plain"),
+            ((("Play", "Walk"), ("Next", "Run"), ("Star", "Sneak")), (("Sword", "Fight"), ("Shield", "Block"), ("Potion", "Heal"))),
+            ("The first page follows the last, and one page takes the whole width", "Dots only: for buttons of your own, call Next Page and Previous Page"),
+            ({"bWrap": True}, {"bShowArrows": False})):
+        carousel = screen.add(unreal.PrismCarousel, screen.box(column, 220), carousel_name, StyleName="Carousel.Default", **values)
+        for icon, title in slides:
+            slide = screen.add(unreal.PrismShape, carousel, f"Slide{title}", ContentHorizontalAlignment="HAlign_Center", ContentVerticalAlignment="VAlign_Center",
+                               Appearance={"Fills": [fill("Surface.Elevated")], "CornerRadius": {"Token": "Radius.Lg"}, "Strokes": [line("Border")]})
+            content = screen.add(unreal.VerticalBox, slide)
+            screen.icon(content, icon, "Icon.Xl", slot={"horizontal_alignment": unreal.HorizontalAlignment.H_ALIGN_CENTER, "padding": unreal.Margin(0, 0, 0, 8)})
+            screen.text(content, title, "Heading.Small", slot={"horizontal_alignment": unreal.HorizontalAlignment.H_ALIGN_CENTER})
+        screen.note(column, note)
+    return screen.finish()
+
+
 def make_sample(name):
     row_class, tile_class = get_entries()
     screen = Screen(name, unreal.PrismShowcaseSamplePage)
@@ -1004,6 +1055,7 @@ PAGES = (
     ("Lists and navigation", "WBP_PrismShowcaseLists", make_lists),
     ("Status and keys", "WBP_PrismShowcaseStatus", make_status),
     ("Overlays", "WBP_PrismShowcaseOverlays", make_overlays),
+    ("Carousel", "WBP_PrismShowcaseCarousel", make_carousel),
     ("Sample screen", "WBP_PrismShowcaseSample", make_sample),
 )
 

@@ -44,6 +44,7 @@ The plugin's own source is rarely needed: the reference has its comments.
 | long page in parts | `PrismScrollBox` with a `PrismSection` for each part; a `PrismTabBar` can follow it |
 | many items | `PrismListView`, `PrismTileView`; the row is a Blueprint of `PrismButton` with the interface User Object List Entry |
 | part that opens and closes | `PrismReveal` |
+| pages in one place, one at a time (news, a character to choose) | `PrismCarousel`: every child is a page, or Entry Class and Set Items |
 | question to the player | node Show Prism Dialog or Show Prism Confirm (`PrismShowDialogAction`, `PrismShowConfirmAction`) |
 | short message | node Show Prism Notification (`PrismNotificationLibrary`) |
 | help on hover or focus | component `PrismTooltipComponent` on the widget |

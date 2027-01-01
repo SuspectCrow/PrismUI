@@ -11,6 +11,7 @@
 #include "Tests/PrismTestCommon.h"
 #include "UObject/UnrealType.h"
 #include "Widgets/PrismBadge.h"
+#include "Widgets/PrismCarousel.h"
 #include "Widgets/PrismKeySelector.h"
 #include "Widgets/PrismProgressBar.h"
 #include "Widgets/PrismRadioGroup.h"
@@ -18,6 +19,7 @@
 #include "Widgets/PrismSelect.h"
 #include "Widgets/PrismSelectParts.h"
 #include "Widgets/PrismSelectionControls.h"
+#include "Widgets/PrismShape.h"
 #include "Widgets/PrismSlider.h"
 #include "Widgets/PrismStepper.h"
 #include "Widgets/PrismTabBar.h"
@@ -142,6 +144,7 @@ bool FPrismFieldNotifyContractTest::RunTest(const FString& Parameters)
 		{ UPrismProgressBar::StaticClass(), TEXT("Percent") },
 		{ UPrismBadge::StaticClass(), TEXT("Count") },
 		{ UPrismSection::StaticClass(), TEXT("bExpanded") },
+		{ UPrismCarousel::StaticClass(), TEXT("ActivePage") },
 	};
 	for (const FValueProperty& Each : Values)
 	{
@@ -582,6 +585,36 @@ bool FPrismFieldNotifyBadgeTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A count below 0 is told as 0"), Bound.TakeCount() == 1 && Bound.Value == 0);
 
 	Badge->ReleaseSlateResources(true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismFieldNotifyCarouselTest, "PrismUI.FieldNotify.Carousel", PrismTests::Flags)
+bool FPrismFieldNotifyCarouselTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismFieldNotifyTestsPrivate;
+
+	UWidgetTree* Tree = MakeWidgetTree();
+	if (!TestNotNull(TEXT("A widget tree to put it in"), Tree))
+	{
+		return false;
+	}
+	UPrismCarousel* Carousel = Tree->ConstructWidget<UPrismCarousel>();
+	for (int32 Index = 0; Index < 3; ++Index)
+	{
+		Carousel->AddChild(Tree->ConstructWidget<UPrismShape>());
+	}
+	const TSharedRef<SWidget> Slate = Carousel->TakeWidget();
+	TBoundValue<int32> Bound(Carousel, TEXT("ActivePage"));
+	TestTrue(TEXT("The page can be bound"), Bound.IsBound());
+	Carousel->NextPage();
+	TestEqual(TEXT("A page the player turns is told once"), Bound.TakeCount(), 1);
+	TestEqual(TEXT("... with its number"), Bound.Value, 1);
+	Bound.Write(2);
+	TestEqual(TEXT("The view model turns pages too"), Carousel->GetActivePage(), 2);
+	TestEqual(TEXT("... told once"), Bound.TakeCount(), 1);
+	Bound.Write(2);
+	TestEqual(TEXT("The same page again is no news"), Bound.TakeCount(), 0);
+	Carousel->ReleaseSlateResources(true);
 	return true;
 }
 

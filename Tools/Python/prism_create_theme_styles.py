@@ -4,8 +4,8 @@ Run: powershell -NoProfile -ExecutionPolicy Bypass -File Tools/Scripts/Run.ps1 -
 
 - UI_PrismButton*: one for each Variant of a Prism Button, with the look the Variant has in code. Set Size is off, so a
   button's own Size still works.
-- UI_PrismSelectDefault, UI_PrismSectionDefault, UI_PrismDialogDefault, UI_PrismMenuDefault: the look a new one of these
-  has.
+- UI_PrismSelectDefault, UI_PrismSectionDefault, UI_PrismDialogDefault, UI_PrismMenuDefault, UI_PrismCarouselDefault: the
+  look a new one of these has.
 
 They are a starting point taken from the code at the time of the run: edit them, or give a theme others under the same
 names. The built-in theme lists them too (PrismTheme.cpp), so the names are there before a project has a theme asset. An
@@ -31,6 +31,7 @@ OTHERS = {
     "Section": unreal.PrismSectionStyle,
     "Dialog": unreal.PrismDialogStyle,
     "Menu": unreal.PrismMenuStyle,
+    "Carousel": unreal.PrismCarouselStyle,
 }
 
 

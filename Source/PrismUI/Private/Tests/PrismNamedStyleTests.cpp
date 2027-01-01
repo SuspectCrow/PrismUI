@@ -195,7 +195,7 @@ bool FPrismDefaultStylesTest::RunTest(const FString& Parameters)
 	}
 	TArray<FName> Names;
 	BuiltIn->GetStyleTokens(Names);
-	TestEqual(TEXT("The built-in theme names ten styles"), Names.Num(), 10);
+	TestEqual(TEXT("The built-in theme names eleven styles"), Names.Num(), 11);
 	for (const FName Name : Names)
 	{
 		const UPrismStyleAsset* Asset = BuiltIn->FindStyle(Name)->LoadSynchronous();
