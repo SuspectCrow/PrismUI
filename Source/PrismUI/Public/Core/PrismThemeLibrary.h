@@ -147,4 +147,7 @@ public:
 
 	UFUNCTION()
 	static TArray<FName> GetCarouselStyleOptions();
+
+	UFUNCTION()
+	static TArray<FName> GetNumberBoxStyleOptions();
 };

@@ -14,6 +14,7 @@
 #include "Styles/PrismCarouselStyle.h"
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismMenuStyle.h"
+#include "Styles/PrismNumberBoxStyle.h"
 #include "Styles/PrismSectionStyle.h"
 #include "Styles/PrismSelectStyle.h"
 #include "Styles/PrismStyleAsset.h"
@@ -246,6 +247,11 @@ TArray<FName> UPrismThemeLibrary::GetMenuStyleOptions()
 TArray<FName> UPrismThemeLibrary::GetCarouselStyleOptions()
 {
 	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismCarouselStyle::StaticClass());
+}
+
+TArray<FName> UPrismThemeLibrary::GetNumberBoxStyleOptions()
+{
+	return PrismThemeLibraryPrivate::BuildStyleOptions(UPrismNumberBoxStyle::StaticClass());
 }
 
 FPrismInteractiveLook UPrismThemeLibrary::GetBuiltInButtonLook(EPrismButtonVariant Variant)

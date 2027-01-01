@@ -1,8 +1,7 @@
 #include "Slate/SPrismSliderFrame.h"
 
+#include "Core/PrismNumberText.h"
 #include "Framework/Application/SlateApplication.h"
-#include "Internationalization/Culture.h"
-#include "Internationalization/Internationalization.h"
 #include "Layout/ArrangedChildren.h"
 #include "Slate/SPrismSlider.h"
 #include "Widgets/Input/SEditableText.h"
@@ -124,9 +123,7 @@ void SPrismSliderFrame::UpdateTextWidgets()
 
 bool SPrismSliderFrame::IsTypedCharValid(TCHAR Character)
 {
-	// Digits, a sign, and either decimal separator, whatever the culture writes.
-	return FChar::IsDigit(Character) || Character == TEXT('-') || Character == TEXT('+') || Character == TEXT('.') || Character == TEXT(',')
-		|| Character == FInternationalization::Get().GetCurrentCulture()->GetDecimalNumberFormattingRules().DecimalSeparatorCharacter;
+	return PrismNumberText::IsTypedCharValid(Character, /*bDecimals*/ true);
 }
 
 bool SPrismSliderFrame::BeginEdit(int32 UserIndex, EFocusCause ReturnCause)

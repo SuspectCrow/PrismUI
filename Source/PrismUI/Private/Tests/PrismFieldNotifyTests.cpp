@@ -13,6 +13,7 @@
 #include "Widgets/PrismBadge.h"
 #include "Widgets/PrismCarousel.h"
 #include "Widgets/PrismKeySelector.h"
+#include "Widgets/PrismNumberBox.h"
 #include "Widgets/PrismProgressBar.h"
 #include "Widgets/PrismRadioGroup.h"
 #include "Widgets/PrismSection.h"
@@ -145,6 +146,8 @@ bool FPrismFieldNotifyContractTest::RunTest(const FString& Parameters)
 		{ UPrismBadge::StaticClass(), TEXT("Count") },
 		{ UPrismSection::StaticClass(), TEXT("bExpanded") },
 		{ UPrismCarousel::StaticClass(), TEXT("ActivePage") },
+		{ UPrismNumberBox::StaticClass(), TEXT("Value") },
+		{ UPrismNumberBox::StaticClass(), TEXT("WholeValue") },
 	};
 	for (const FValueProperty& Each : Values)
 	{
@@ -615,6 +618,57 @@ bool FPrismFieldNotifyCarouselTest::RunTest(const FString& Parameters)
 	Bound.Write(2);
 	TestEqual(TEXT("The same page again is no news"), Bound.TakeCount(), 0);
 	Carousel->ReleaseSlateResources(true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPrismFieldNotifyNumberBoxTest, "PrismUI.FieldNotify.NumberBox", PrismTests::Flags)
+bool FPrismFieldNotifyNumberBoxTest::RunTest(const FString& Parameters)
+{
+	using namespace PrismFieldNotifyTestsPrivate;
+
+	UWidgetTree* Tree = MakeWidgetTree();
+	if (!TestNotNull(TEXT("A widget tree to put it in"), Tree))
+	{
+		return false;
+	}
+	UPrismNumberBox* Box = Tree->ConstructWidget<UPrismNumberBox>();
+	const TSharedRef<SWidget> Slate = Box->TakeWidget();
+	const auto Press = [&Slate](const FKey& Pressed)
+	{
+		Slate->OnKeyDown(FGeometry(), FKeyEvent(Pressed, FModifierKeysState(), 0, false, 0, 0));
+		Slate->OnKeyUp(FGeometry(), FKeyEvent(Pressed, FModifierKeysState(), 0, false, 0, 0));
+	};
+	{
+		TBoundValue<double> Bound(Box, TEXT("Value"));
+		TestTrue(TEXT("The number can be bound"), Bound.IsBound());
+		Press(EKeys::Right);
+		TestEqual(TEXT("A step of the player is told once"), Bound.TakeCount(), 1);
+		TestEqual(TEXT("... with the number"), Bound.Value, 1.0);
+		Bound.Write(1000.0);
+		TestEqual(TEXT("A number outside the limits comes back as the limit"), Bound.Value, 100.0);
+		TestEqual(TEXT("... told once"), Bound.TakeCount(), 1);
+		Bound.Write(100.0);
+		TestEqual(TEXT("The same number again is no news"), Bound.TakeCount(), 0);
+	}
+	{
+		TBoundValue<int32> Bound(Box, TEXT("WholeValue"));
+		TestTrue(TEXT("A whole number can be bound"), Bound.IsBound());
+		Press(EKeys::Left);
+		TestEqual(TEXT("A step is told as a whole number"), Bound.Value, 99);
+		Bound.Write(35);
+		TestEqual(TEXT("The view model writes it too"), Box->GetValue(), 35.0);
+		TestEqual(TEXT("... told once each"), Bound.TakeCount(), 2);
+		Box->SetRange(0.0, 1.0e12);
+		Box->SetValue(1.0e12);
+		TestEqual(TEXT("A number too large for it is the largest it can be"), Bound.Value, MAX_int32);
+		TestEqual(TEXT("... and the number itself stays"), Box->GetValue(), 1.0e12);
+		Box->SetValueFormat(INVTEXT("{Value}"), 1);
+		Box->SetSteps(0.5, 1.0);
+		Box->SetValue(2.5);
+		TestEqual(TEXT("A half is told as the whole number below it"), Bound.Value, 2);
+		TestEqual(TEXT("... and stays in the box"), Box->GetValue(), 2.5);
+	}
+	Box->ReleaseSlateResources(true);
 	return true;
 }
 

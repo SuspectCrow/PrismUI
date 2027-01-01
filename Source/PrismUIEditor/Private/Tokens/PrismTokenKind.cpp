@@ -10,6 +10,7 @@
 #include "Styles/PrismDialogStyle.h"
 #include "Styles/PrismGradientPreset.h"
 #include "Styles/PrismMenuStyle.h"
+#include "Styles/PrismNumberBoxStyle.h"
 #include "Styles/PrismSectionStyle.h"
 #include "Styles/PrismSelectStyle.h"
 #include "Styles/PrismStyleAsset.h"
@@ -157,6 +158,8 @@ namespace PrismTokenKindPrivate
 				&HasStyle<UPrismMenuStyle>, &DescribeStyle, false },
 			{ TEXT("GetCarouselStyleOptions"), &FLibrary::GetCarouselStyleOptions, LOCTEXT("CarouselStyleKind", "carousel style"),
 				&HasStyle<UPrismCarouselStyle>, &DescribeStyle, false },
+			{ TEXT("GetNumberBoxStyleOptions"), &FLibrary::GetNumberBoxStyleOptions, LOCTEXT("NumberBoxStyleKind", "number box style"),
+				&HasStyle<UPrismNumberBoxStyle>, &DescribeStyle, false },
 		};
 		return Kinds;
 	}

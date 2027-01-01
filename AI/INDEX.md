@@ -24,6 +24,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismLoadingFill: The fill of a Prism Button whose Busy Mode is Fill: it grows from the left with Set Loading Progress.
 - PrismMenu: An open menu on the viewport: what a right click on an item, a player or a map marker offers.
 - PrismMenuRow: A row of a Prism Menu: an icon or a check mark, a text, and a key or a submenu arrow.
+- PrismNumberBox: A number the player types or moves with "-" and "+": how many to buy, a field of view, a frame limit.
 - PrismProgressBar: A progress bar with an independent track, fill and buffer.
 - PrismRadioButton: A radio button: one choice out of several.
 - PrismRadioGroup: A row or column of options of which one is selected.
@@ -71,6 +72,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismKeySelectorStyle: A Prism Key Selector design as an asset, to share between the selectors of a settings screen.
 - PrismLayeredBarStyle: A shared layered bar design: one asset per kind of bar (health with poison and a hunger cap, stamina with a weight cap).
 - PrismMenuStyle: A shared design for Prism Menus: assign it to many and edit it once.
+- PrismNumberBoxStyle: A shared design for Prism Number Boxes: assign it to many and edit it once.
 - PrismProgressBarStyle
 - PrismScrollStyle
 - PrismSectionStyle: A shared design for Prism Sections: assign it to many and edit it once.
@@ -137,6 +139,7 @@ Each name is a page: `Reference/<name>.md`.
 - PrismMenuLook: The design of a Prism Menu and of the submenus it opens: the panel, its rows, headings and separators.
 - PrismNamedStyle: A widget's hold on a style its theme names (the theme's Styles list).
 - PrismNotification: Something to tell the player in a corner of the screen, without stopping them.
+- PrismNumberBoxLook: The design of a Prism Number Box: the frame, the number and the "-" and "+" buttons.
 - PrismPadding: Space on each side.
 - PrismProgressBarLook: The design of a progress bar.
 - PrismScalar: A number that is either a theme token (Radius.Md, Spacing.4, Border.Thin...) or a fixed value.

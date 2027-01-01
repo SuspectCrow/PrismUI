@@ -13,6 +13,7 @@
 #include "Styles/PrismKeySelectorStyle.h"
 #include "Styles/PrismLayeredBarStyle.h"
 #include "Styles/PrismMenuStyle.h"
+#include "Styles/PrismNumberBoxStyle.h"
 #include "Styles/PrismProgressBarStyle.h"
 #include "Styles/PrismScrollStyle.h"
 #include "Styles/PrismSectionStyle.h"
@@ -218,6 +219,11 @@ UPrismButtonStyleFactory::UPrismButtonStyleFactory()
 UPrismCarouselStyleFactory::UPrismCarouselStyleFactory()
 {
 	SupportedClass = UPrismCarouselStyle::StaticClass();
+}
+
+UPrismNumberBoxStyleFactory::UPrismNumberBoxStyleFactory()
+{
+	SupportedClass = UPrismNumberBoxStyle::StaticClass();
 }
 
 UPrismSliderStyleFactory::UPrismSliderStyleFactory()

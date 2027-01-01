@@ -2,6 +2,7 @@
 
 #include "CommonInputSubsystem.h"
 #include "Core/PrismFocusVisibility.h"
+#include "Core/PrismNumberText.h"
 #include "Core/PrismSounds.h"
 #include "Core/PrismTheme.h"
 #include "Engine/LocalPlayer.h"
@@ -9,7 +10,6 @@
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "InputAction.h"
-#include "Internationalization/Culture.h"
 #include "PrismUIModule.h"
 #include "Rendering/PrismShapeDesc.h"
 #include "Rendering/PrismVisualState.h"
@@ -253,31 +253,10 @@ void UPrismSlider::ApplyValueText()
 	ValueLayout.EditPadding = Source.ValueEditPadding.Resolve(Theme);
 	if (ValueLayout.Position != EPrismSliderValuePosition::None && FSlateApplication::IsInitialized())
 	{
-		// Room for the widest value the range can show: both ends, with every digit written as the font's widest one,
-		// since in most fonts 1 is narrower than 8.
+		// Room for the widest value the range can show.
 		const TSharedRef<FSlateFontMeasure> FontMeasure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-		TCHAR WidestDigit = TEXT('0');
-		float WidestDigitWidth = 0.f;
-		for (TCHAR Digit = TEXT('0'); Digit <= TEXT('9'); ++Digit)
-		{
-			const float DigitWidth = FontMeasure->Measure(FString::Chr(Digit), Typography.Font).X;
-			if (DigitWidth > WidestDigitWidth)
-			{
-				WidestDigitWidth = DigitWidth;
-				WidestDigit = Digit;
-			}
-		}
-		float Width = 0.f;
-		for (const float End : { MinValue, MaxValue })
-		{
-			FString Sample = FormatValue(End).ToString();
-			for (TCHAR& Character : Sample)
-			{
-				Character = FChar::IsDigit(Character) ? WidestDigit : Character;
-			}
-			Width = FMath::Max(Width, static_cast<float>(FontMeasure->Measure(Sample, Typography.Font).X));
-		}
-		ValueLayout.Size = FVector2f(FMath::CeilToFloat(Width), static_cast<float>(FontMeasure->GetMaxCharacterHeight(Typography.Font)));
+		const float Width = PrismNumberText::MeasureWidest({ FormatValue(MinValue), FormatValue(MaxValue) }, Typography.Font);
+		ValueLayout.Size = FVector2f(Width, static_cast<float>(FontMeasure->GetMaxCharacterHeight(Typography.Font)));
 	}
 	MyFrame->SetValueLayout(ValueLayout);
 	MyFrame->SetValueText(GetValueText());
@@ -285,24 +264,12 @@ void UPrismSlider::ApplyValueText()
 
 FText UPrismSlider::FormatNumber(float InValue) const
 {
-	FNumberFormattingOptions Options;
-	Options.SetUseGrouping(false);
-	Options.SetRoundingMode(ERoundingMode::HalfFromZero);
-	Options.SetMinimumFractionalDigits(FMath::Clamp(ValueDecimals, 0, 6));
-	Options.SetMaximumFractionalDigits(FMath::Clamp(ValueDecimals, 0, 6));
-	return FText::AsNumber(InValue * ValueMultiplier, &Options);
+	return PrismNumberText::Format(InValue * ValueMultiplier, ValueDecimals, /*bGrouping*/ false);
 }
 
 FText UPrismSlider::FormatValue(float InValue) const
 {
-	const FText Number = FormatNumber(InValue);
-	if (ValueFormat.IsEmpty())
-	{
-		return Number;
-	}
-	FFormatNamedArguments Arguments;
-	Arguments.Add(TEXT("Value"), Number);
-	return FText::Format(ValueFormat, Arguments);
+	return PrismNumberText::Wrap(ValueFormat, FormatNumber(InValue));
 }
 
 FText UPrismSlider::GetValueText() const
@@ -317,13 +284,8 @@ FString UPrismSlider::HandleGetEditText() const
 
 void UPrismSlider::HandleValueTextCommitted(const FString& Text)
 {
-	// Either decimal separator works, whatever the culture writes: 0,5 and 0.5 are the same.
-	FString Number = Text.TrimStartAndEnd();
-	const TCHAR CultureSeparator = FInternationalization::Get().GetCurrentCulture()->GetDecimalNumberFormattingRules().DecimalSeparatorCharacter;
-	Number.ReplaceCharInline(CultureSeparator, TEXT('.'));
-	Number.ReplaceCharInline(TEXT(','), TEXT('.'));
 	double Typed = 0.0;
-	if (Number.IsEmpty() || !LexTryParseString(Typed, *Number) || FMath::IsNearlyZero(ValueMultiplier))
+	if (!PrismNumberText::Parse(Text, /*bDecimals*/ true, Typed) || FMath::IsNearlyZero(ValueMultiplier))
 	{
 		UE_LOG(LogPrismUI, Log, TEXT("[Slider] TextEntry Widget=%s Text=\"%s\" Result=NotANumber: value kept"), *GetName(), *Text);
 		MyFrame->SetValueText(GetValueText());

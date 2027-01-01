@@ -14,6 +14,8 @@
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "Interfaces/IPluginManager.h"
+#include "Internationalization/Culture.h"
+#include "Internationalization/Internationalization.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -158,9 +160,25 @@ namespace PrismShowcasePictures
 #endif
 	}
 
+	/** Numbers are written the same way on every computer, whatever its language, for as long as this exists. */
+	struct FEnglishNumbers
+	{
+		FEnglishNumbers()
+		{
+			FInternationalization::Get().BackupCultureState(Before);
+			FInternationalization::Get().SetCurrentCulture(TEXT("en"));
+		}
+		~FEnglishNumbers() { FInternationalization::Get().RestoreCultureState(Before); }
+
+		FInternationalization::FCultureStateSnapshot Before;
+	};
+
 	/** The showcase open on a page, as on a screen but in a window that is only drawn. */
 	struct FScreen
 	{
+		/** First: the pages write their numbers when they are made. */
+		const FEnglishNumbers Numbers;
+
 		explicit FScreen(FAutomationTestBase& Test, const FString& Page)
 		{
 			if (!Test.TestNotNull(TEXT("The showcase loads"), Game.Showcase.Get()))

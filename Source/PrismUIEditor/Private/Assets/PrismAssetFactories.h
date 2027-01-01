@@ -251,6 +251,15 @@ public:
 };
 
 UCLASS()
+class UPrismNumberBoxStyleFactory : public UPrismAssetFactory
+{
+	GENERATED_BODY()
+
+public:
+	UPrismNumberBoxStyleFactory();
+};
+
+UCLASS()
 class UPrismSliderStyleFactory : public UPrismAssetFactory
 {
 	GENERATED_BODY()

@@ -689,6 +689,11 @@ def make_inputs(name):
           placeholder="Choose languages", search_hint="Search", default_options=["English", "German", "French", "Spanish", "Japanese", "Turkish"])
     write(screen.add(unreal.PrismStepper, stacked(card(third, "Prism Stepper"), "Arrows, and a dot for each option"), DefaultSelectedIndex=1),
           default_options=["Low", "Medium", "High", "Ultra"])
+    numbers = card(third, "Prism Number Box")
+    write(screen.add(unreal.PrismNumberBox, stacked(numbers, "Hold a button, or click the number and type"), "Amount", Value=12, MinValue=1, MaxValue=360,
+                     StyleName="NumberBox.Default"), value_format="{Value} potions")
+    write(screen.add(unreal.PrismNumberBox, stacked(numbers, "Two Decimals, no Show Buttons"), "Sensitivity", Value=0.5, MinValue=0.05, MaxValue=5, StepSize=0.05,
+                     LargeStep=0.5, Decimals=2, bShowButtons=False, StyleName="NumberBox.Default"), value_format="{Value}x")
     selector = screen.add(unreal.PrismKeySelector, screen.example(card(third, "Prism Key Selector"), "Press it, then the new key"), slot={"horizontal_alignment": LEFT})
     selector.set_editor_property("selected_key", make_chord("SpaceBar"))
     return screen.finish(checked_controls=["Subtitles", "Vibration"], shape_states={f"Mark{kind}": STATES["Selected"] for kind in kinds})

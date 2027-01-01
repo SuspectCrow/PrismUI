@@ -37,6 +37,7 @@ The plugin's own source is rarely needed: the reference has its comments.
 | on or off | `PrismSwitch` in settings, `PrismCheckBox` in forms and lists |
 | one of a few | `PrismStepper` in a settings row, `PrismRadioGroup` with `PrismRadioButton` when all should be seen |
 | one or several of many | `PrismSelect` |
+| exact number (how many to buy, field of view) | `PrismNumberBox`: Min Value, Max Value, Step Size, Value Format; On Value Committed when it is done |
 | amount | `PrismSlider`; read only `PrismProgressBar` (bar or ring) |
 | health, stamina: a value with damage, caps and marks | `PrismLayeredBar` |
 | typed text | `PrismTextInput` |

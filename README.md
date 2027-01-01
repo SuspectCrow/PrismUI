@@ -19,7 +19,7 @@ One screen, two themes. Only the theme is different:
   parent themes. Dark and light themes are included, each with a colour-blind version.
 - **Shapes:** round, cut or smooth corners, several fills (solid, gradient, image, material), strokes and shadows.
 - **Text:** theme text styles, gradients, several shadows, rich text with icons and links.
-- **Widgets:** button, check box, switch, radio group, tab bar, slider, stepper, select, text input, progress bar and ring,
+- **Widgets:** button, check box, switch, radio group, tab bar, slider, stepper, number box, select, text input, progress bar and ring,
   layered bar, list and tile view, carousel, scroll box, sections, dialog, notifications, tooltip, context menu, badge, spinner, skeleton, key hint,
   action bar, key selector and more.
 - **Input:** made for mouse, keyboard and gamepad, through CommonUI.
